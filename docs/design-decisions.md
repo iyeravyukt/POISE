@@ -13,3 +13,12 @@ Reads the true joint angle including gear play and belt stretch.
 
 ## D4. Single-axis load cell at the tip (proposed)
 Mounted between the wrist and a fixed tool holder. A 6-axis force/torque sensor is an optional later upgrade.
+
+## D5. Joint drivers: mjbots moteus-n1 on one CAN-FD bus (proposed)
+Chosen because it reads a second, output-side encoder and can close the position loop on it (matches D3), has current sensing for torque estimates, and daisy-chains on CAN-FD. Alternatives: moteus-c1 for light joints, ODrive S1, or a budget B-G431B-ESC1 with SimpleFOC. Final pick per joint waits on torque sizing. See [bom.md](bom.md).
+
+## D6. Microcontroller: Teensy 4.1 (proposed)
+Faster (600 MHz) and quicker to start with than an STM32 Nucleo, with one CAN-FD port for the drivers. Trade-off: no SWD hardware debugging. See the comparison in [bom.md](bom.md).
+
+## D7. E-stop cuts the 24 V motor bus through a DC contactor (proposed)
+A twist-release e-stop and rail overtravel switches sit in a seal-in coil loop for a DC contactor after the power supply. No software in that path, and motors only restart after a manual Reset. Open question: the arm sags under gravity when power is cut; measure on the test stand. See [electronics-architecture.md](electronics-architecture.md).
