@@ -22,3 +22,6 @@ Faster (600 MHz) and quicker to start with than an STM32 Nucleo, with one CAN-FD
 
 ## D7. E-stop cuts the 24 V motor bus through a DC contactor (proposed)
 A twist-release e-stop and rail overtravel switches sit in a seal-in coil loop for a DC contactor after the power supply. No software in that path, and motors only restart after a manual Reset. Open question: the arm sags under gravity when power is cut; measure on the test stand. See [electronics-architecture.md](electronics-architecture.md).
+
+## D8. Cycloidal discs: 7075-T6, Rev B geometry, hardened steel pins (proposed)
+First test-joint discs in 7075-T6 with 8 mm hardened ring pins, 10 mm discs and e = 1.4 mm (Rev B). Peak Hertz contact stress drops from 436 to 343 MPa (ideal load sharing; 485 MPa if one disc carries everything), against about 800 MPa for the onset of yield in 7075. Aluminium contact-fatigue life is unknown, so the test stand decides: if lobes wear or pit, switch to 4140 pre-hardened discs on the same CNC program. Alternatives: 4140 from the start (heavier, slower to machine), hardened tool steel (send out), laser-cut AR500 (too coarse a tolerance), printed (fit checks only). See [disc-material-trade-study.md](disc-material-trade-study.md) and [fea-plan.md](fea-plan.md).

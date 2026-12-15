@@ -17,7 +17,7 @@ Torque sizing comes first: motors, gear ratios, belts and structure all depend o
 5. Size J2/J3 belts and pulleys for full joint torque (HTD 5M, width, ratio)
 6. Confirm microcontroller, motor drivers, encoders and load cell amplifier (proposed in the electronics architecture)
 7. CAD: cycloidal gearbox v1 for J1 (the first test joint)
-8. FEA: cycloidal disc stress and deflection
+8. FEA: cycloidal disc stress and deflection ([plan](fea-plan.md))
 9. CAD: single-joint test stand (input lock, lever arm, load cell)
 10. CAD: full arm and rail assembly
 11. Wiring and e-stop diagram

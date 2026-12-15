@@ -59,6 +59,8 @@ jobs:
         run: |
           python -m cycloid design examples/j1_shoulder_15to1.toml --out /tmp/j1 --no-plots
           python -m cycloid design examples/j3_wrist_10to1.toml --out /tmp/j3 --no-plots
+          python -m cycloid design examples/j1_shoulder_15to1_revb.toml --out /tmp/j1b --no-plots
+          python studies/disc_material_study.py
 
   firmware:
     name: Firmware (firmware/)
