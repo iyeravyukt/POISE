@@ -38,6 +38,28 @@ jobs:
         working-directory: .
         run: pytest -q analysis/sizing
 
+  cycloid:
+    name: Cycloid design tool (tools/cycloid/)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/cycloid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/cycloid/pyproject.toml
+      - run: pip install -e '.[test]' ruff
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+      - name: Example designs still pass their checks
+        run: |
+          python -m cycloid design examples/j1_shoulder_15to1.toml --out /tmp/j1 --no-plots
+          python -m cycloid design examples/j3_wrist_10to1.toml --out /tmp/j3 --no-plots
+
   firmware:
     name: Firmware (firmware/)
     runs-on: ubuntu-latest

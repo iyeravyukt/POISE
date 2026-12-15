@@ -277,3 +277,9 @@ desktop.ini
 
 # The Python template above ignores every lib/ folder; keep PlatformIO's.
 !firmware/**/lib/
+
+# Fusion script manifests are source, not PyInstaller output
+!tools/cycloid/fusion/**/*.manifest
+
+# cycloid tool output
+tools/cycloid/out/

@@ -1,0 +1,40 @@
+# Candidate 10:1 stage for the J3 wrist drive (CubeMars GL80 KV30, 87 mm dia).
+#
+# Loads from the joint torque sizing (docs/torque-sizing.md, PR #3):
+# 1.5 N*m continuous, 1.6 N*m peak at the output, 4 rad/s max, 80 % assumed
+# efficiency, 386 N belt pull on the 20T output pulley. Calculated from
+# ESTIMATED masses, not measured. Geometry is a FIRST GUESS.
+
+name = "j3_wrist_10to1"
+
+ratio = 10                 # 11 ring pins, 10 lobes
+pin_circle_radius = 30.0
+pin_radius = 2.5           # 5 mm pins
+eccentricity = 1.2         # K1 = 0.44
+n_discs = 2
+disc_thickness = 5.0
+
+[output]
+n_output_pins = 6
+output_pin_circle_radius = 19.5
+output_pin_radius = 2.0
+output_hole_clearance = 0.0
+bore_radius = 13.5               # 6704 bearing (20 x 27 x 4 mm)
+
+[modification]
+pin_radius_mod = 0.02
+pin_circle_mod = 0.0
+
+[loads]
+output_torque_nm = 1.6
+efficiency = 0.8
+input_rpm = 382.0                # 4 rad/s output x 10 = 40 rad/s input
+eccentric_bearing_c_n = 0.0
+output_radial_load_n = 386.0     # belt 1 effective pull (PR #3)
+
+[materials]
+disc_material = "al7075"
+pin_material = "steel"
+allowable_contact_mpa = 0.0
+min_wall = 2.0
+tool_radius = 1.5
