@@ -1,0 +1,5 @@
+actuator,gravity_max_Nm,contact_only_Nm,continuous_req_Nm,peak_req_Nm,joint_torque_peak_Nm,inertia_kgm2,alpha_rad_s2,omega_rad_s
+J0 turret,0.000,17.000,17.000,22.469,22.469,1.0939,5.0,1.5
+J1 shoulder,12.976,12.400,25.376,28.562,28.562,0.6371,5.0,1.5
+J2 elbow drive (at shoulder),2.195,3.600,5.795,6.147,12.294,0.0352,10.0,3.0
+J3 wrist drive (at elbow),0.343,1.200,1.543,1.556,3.111,0.0012,10.0,4.0
