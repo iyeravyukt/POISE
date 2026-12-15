@@ -1,0 +1,39 @@
+name: Test run
+description: Plan and record a test on the stand or the arm
+labels: ["testing"]
+body:
+  - type: dropdown
+    id: test
+    attributes:
+      label: Test
+      options:
+        - Backlash / lost motion
+        - Torsional stiffness
+        - Gearbox efficiency
+        - Torque vs. motor current
+        - Belt stiffness and backlash vs. direct drive
+        - Force tracking
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: joint
+    attributes:
+      label: Joint and hardware revision
+      placeholder: "J1, gearbox-v1"
+    validations:
+      required: true
+  - type: textarea
+    id: prediction
+    attributes:
+      label: Design prediction
+      description: The calculated value this test is checked against, with where it came from
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup and instruments
+  - type: textarea
+    id: result
+    attributes:
+      label: Result
+      description: Raw file in test-data/raw/, script used, measured value vs. prediction
