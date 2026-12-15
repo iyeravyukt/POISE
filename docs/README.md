@@ -13,3 +13,4 @@ Design notes and project records.
 - [`fusion-cycloid-import.md`](fusion-cycloid-import.md): getting generated discs into Fusion
 - [`disc-material-trade-study.md`](disc-material-trade-study.md): cycloidal disc material and Rev B geometry choice
 - [`fea-plan.md`](fea-plan.md): how to run the disc static stress FEA in Fusion (plan; results go here once run)
+- [`force-control-design.md`](force-control-design.md): simulated force control for the ultrasound sweep (assumed parameters, not measured)
