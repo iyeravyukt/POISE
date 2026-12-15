@@ -73,7 +73,7 @@ Milestone: **M4 Force control demo**
 - `analysis/sizing/`: first-pass joint torque, motor and belt sizing ([torque-sizing.md](torque-sizing.md))
 - `docs/`: draft BOM and electronics architecture
 - `software/`: forward/inverse kinematics, belt coupling and statics, with tests
-- `firmware/`: PlatformIO project with tested encoder, load cell, motor channel, PID, safety and serial protocol modules; hardware drivers are stubs
+- `firmware/`: PlatformIO project with moteus CAN-FD, NAU7802 load cell and e-stop drivers, a shoulder bring-up tool and host unit tests; not yet run on hardware (see [`firmware-bringup.md`](firmware-bringup.md))
 - `analysis/matlab/`: backlash/stiffness, efficiency, torque constant and force tracking functions with self-checks
 - `test-data/templates/`: CSV headers for each planned test
 - CI runs all three on every pull request
