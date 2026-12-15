@@ -34,6 +34,9 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q
+      - name: Torque sizing checks
+        working-directory: .
+        run: pytest -q analysis/sizing
 
   firmware:
     name: Firmware (firmware/)

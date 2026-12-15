@@ -70,6 +70,8 @@ Milestone: **M4 Force control demo**
 
 ## Already in the repo
 
+- `analysis/sizing/`: first-pass joint torque, motor and belt sizing ([torque-sizing.md](torque-sizing.md))
+- `docs/`: draft BOM and electronics architecture
 - `software/`: forward/inverse kinematics, belt coupling and statics, with tests
 - `firmware/`: PlatformIO project with tested encoder, load cell, motor channel, PID, safety and serial protocol modules; hardware drivers are stubs
 - `analysis/matlab/`: backlash/stiffness, efficiency, torque constant and force tracking functions with self-checks
