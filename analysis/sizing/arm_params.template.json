@@ -1,0 +1,32 @@
+{
+  "_comment": "Copy to arm_params.json and fill every null from CAD and datasheets. SI units: m, kg, N. Then run: poise-size analysis/sizing/arm_params.json",
+  "geometry": {
+    "link1": null,
+    "link2": null,
+    "tool": null,
+    "shoulder_height": null,
+    "shoulder_offset": null,
+    "turret_offset_y": null,
+    "turret_offset_z": null
+  },
+  "belt": {
+    "_comment": "k = drive pulley teeth / driven pulley teeth",
+    "k2": null,
+    "k3": null,
+    "wrist_drive_on_link1": true
+  },
+  "limits_deg": {
+    "shoulder": [null, null],
+    "elbow": [null, null],
+    "wrist": [null, null]
+  },
+  "masses": [
+    {"name": "link 1 structure", "body": "link1", "distance": null, "mass": null},
+    {"name": "J3 actuator at elbow", "body": "link1", "distance": null, "mass": null},
+    {"name": "link 2 structure", "body": "link2", "distance": null, "mass": null},
+    {"name": "wrist pulley + encoder", "body": "link2", "distance": null, "mass": null},
+    {"name": "load cell + tool holder + tool", "body": "tool", "distance": null, "mass": null}
+  ],
+  "design_tip_force_n": null,
+  "sweep_steps": 25
+}
