@@ -2,6 +2,8 @@
 
 **Custom Cycloidal Robotic Arm for Force-Controlled Contact**
 
+[![CI](https://github.com/iyeravyukt/poise/actions/workflows/ci.yml/badge.svg)](https://github.com/iyeravyukt/poise/actions/workflows/ci.yml)
+
 POISE is a robotic arm designed and built from scratch to do one thing well: touch things safely, with a steady, controlled force. It rides on a horizontal rail mounted to a wall, and every rotary joint is driven by a custom cycloidal gearbox designed in-house.
 
 > **Status:** Design phase (December 2026). Nothing has been built or tested yet. All specifications and results below are **TBD** until they are measured or calculated.
@@ -88,7 +90,7 @@ Target: fully built and running under software control by **late August 2027**.
 - [ ] **Mar–May 2027: Full arm.** Build the remaining joints, assemble on the rail, basic C++ motor control.
 - [ ] **Jun–Aug 2027: Control and demo.** Kinematics and motion control, force control, ultrasound scan on a gel phantom, demo video and project page.
 
-Progress is recorded in the [build log](docs/build-log.md).
+Detailed plan with exit criteria: [roadmap](docs/roadmap.md). Progress is recorded in the [build log](docs/build-log.md).
 
 ---
 
