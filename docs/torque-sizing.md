@@ -1,0 +1,169 @@
+# Joint torque sizing, motor selection and belt checks
+
+> **Status: proposed (December 2026).** Every torque, force and safety factor on this page is **calculated** by
+> [`analysis/sizing/poise_sizing.py`](../analysis/sizing/poise_sizing.py) from **estimated** masses and
+> dimensions. Nothing has been built or measured. Motor and belt figures are taken from the seller and
+> catalogue pages linked at the bottom; where a number is derived (for example Kt × current) it says so.
+> Re-run the script whenever a mass or length changes, and replace the estimates with Fusion mass
+> properties as soon as the CAD exists.
+
+Full generated output: [`analysis/sizing/output/sizing_results.md`](../analysis/sizing/output/sizing_results.md)
+(with [`actuator_torques.csv`](../analysis/sizing/output/actuator_torques.csv) and
+[`params_used.json`](../analysis/sizing/output/params_used.json)).
+
+![Gravity holding torque vs link 1 angle](../analysis/sizing/output/gravity_torque_vs_pose.svg)
+
+---
+
+## 1. Assumptions (all estimates, all adjustable)
+
+| Item | Value | Notes |
+|---|---|---|
+| Link 1, shoulder to elbow (L1) | 0.38 m | |
+| Link 2, elbow to wrist (L2) | 0.30 m | |
+| Wrist axis to tool tip | 0.12 m | load cell + holder + wand |
+| Total reach from J1 | 0.80 m | plus 0.05 m offset from the J0 axis to the J1 axis |
+| Tool (load cell, holder, wand, cable) | 1.0 kg | CoM 0.07 m past the wrist axis |
+| Link 1 structure + belt 1 | 0.50 kg | CoM at mid-link, treated as a slender rod |
+| J3 drive actuator at the elbow (on link 1) | 0.70 kg | motor + cycloidal + housing |
+| Elbow pulleys, bearings, J2 output encoder | 0.30 kg | at the elbow |
+| Link 2 structure + belt 2 | 0.35 kg | CoM at mid-link |
+| Wrist pulley, bearings, J3 output encoder | 0.20 kg | at the wrist |
+| J1 actuator, J2 drive actuator, turret | 0.9 + 0.9 + 0.8 kg | on the turret, near the J0 axis |
+| Carriage + J0 actuator + rail blocks | 2.5 kg | rail sizing only |
+| Belt ratios (driven / driver teeth) | 2:1 on both belts | 20T driver, 40T driven |
+| Maximum tip contact force | 20 N | design assumption; check against your literature review of scanning forces |
+| Joint acceleration | 5 rad/s² | all joints; gentle, suited to contact with a person |
+| Joint speed | 1.5 rad/s (J0, J1, J2), 2 rad/s (J3) | about 86°/s and 115°/s |
+| Cycloidal efficiency | 80 % | estimate; measure it on the test stand |
+| Bus voltage | 24 V | one supply for every joint |
+| Safety factor on motor torque | 1.5 | |
+| Belt service factor | 1.5 | on top of the catalogue rating |
+| Pose range | J1 −90°…90°, elbow ±150°, wrist ±120° | swept in 5° steps (about 110k poses) |
+
+## 2. Method
+
+- **Planar arm, exact belt kinematics.** The J2 drive sits on the turret and turns its pulley around the J1 shaft. The J3
+  drive sits on link 1 at the elbow and turns its pulley around the J2 shaft. In those actuator coordinates the elbow angle
+  is `q2 = (a2 − θ1) / r1` and the wrist angle is `q3 = (a3 − q2) / r2`. Torques come from virtual work
+  (gravity: `τ = ∂V/∂a`; tip force: `τ = Jᵀ F`), with derivatives taken numerically. Unit tests check the result against
+  hand calculations for simple cases ([`test_poise_sizing.py`](../analysis/sizing/test_poise_sizing.py)).
+- **A useful side effect of proximal actuation.** Because the J2 motor is fixed to the turret, it holds link 2's moment
+  about the elbow (divided by the belt ratio), and the J1 motor no longer has to. With these masses, the J1 gravity load is
+  12.98 Nm instead of about 15.2 Nm for a conventional elbow motor. In the same way the J3 drive takes part of the elbow load.
+- **Continuous requirement** = the worst pose of |gravity| + 20 N at the tip in the worst direction for that joint. This
+  is conservative: it covers pushing up or sideways at full reach (sanding, inspection). Pressing straight down while
+  scanning needs much less, and the table lists that case too.
+- **Peak requirement** = continuous + arm inertia × acceleration at that pose + motor rotor inertia × ratio² ×
+  acceleration (rotor inertia estimated at 1×10⁻⁴ kg·m²).
+- **J0** has no gravity torque (vertical axis), so it is sized by the sideways tip force at full reach plus inertia. Its
+  bearing still has to carry the overturning moment.
+- **Rail**: friction + contact force + mass × acceleration, through a 20T HTD 5M pulley.
+
+## 3. Required torques (calculated)
+
+Torque at the **actuator output** (the cycloidal output). For belt-driven joints the joint itself sees that torque × the belt ratio.
+
+| Actuator | Gravity max | Tip force only | Continuous | Peak | Torque at the joint | Pressing straight down |
+|---|---|---|---|---|---|---|
+| J0 turret | 0 | 17.0 | 17.0 | 22.5 | 22.5 | n/a |
+| J1 shoulder | 13.0 | 12.4 | 25.4 | 28.6 | 28.6 | 5.0 |
+| J2 elbow drive (at shoulder) | 2.2 | 3.6 | 5.8 | 6.2 | 12.3 | 1.4 |
+| J3 wrist drive (at elbow) | 0.34 | 1.2 | 1.5 | 1.6 | 3.1 | 0.9 |
+
+All in Nm. J0 overturning moment with the arm horizontal: **16.7 Nm** (for bearing selection).
+Rail: 8.2 kg moving, 20.8 N continuous, 28.9 N peak, which is **0.46 Nm peak at 150 rpm** on a 20T HTD 5M pulley.
+
+What moves these numbers most (see the sensitivity table in the generated output): every 10 N of tip force adds about
+6.2 Nm at J1, and every extra 0.5 kg of tool adds about 2.9 Nm. The tool mass and the force target are the two numbers to
+pin down first.
+
+## 4. Motor and cycloidal ratio options
+
+The script tries ratios 10, 12, 15, 18, 20, 25, 30, 35 and 40:1 (a single-stage cycloidal with N lobes and N+1 pins gives
+N:1) and reports the **lowest** ratio that meets continuous, peak and speed with SF 1.5. Lower ratios backdrive more
+easily, which matters for force control and for using motor current as a torque estimate.
+
+| Motor | Rated / peak torque (Nm) | Mass | Price | J0 turret | J1 shoulder | J2 elbow drive | J3 wrist drive |
+|---|---|---|---|---|---|---|---|
+| ODrive M8325s 100KV | 3.32 / 6.64 (calc. Kt×I) | 840 g | $149 | 10:1 | **15:1** | 10:1 | 10:1 |
+| ODrive D6374 150KV | 2.76 / 4.96 (ODrive docs) | not listed | $119 | 12:1 | 18:1 | 10:1 | 10:1 |
+| ODrive D5065 270KV | 1.40 / 2.64 (calc. Kt×I) | not listed | $89 | 25:1 | 35:1 | 10:1 | 10:1 |
+| mjbots mj5208 330KV | not published / 1.7 | 193 g | $74 | 30:1 | 35:1 | 10:1 | 10:1 |
+| CubeMars GL80 KV30 | 1.0 / 2.9 | 315 g | $227.90 | 35:1 | none | 12:1 | **10:1** |
+| CubeMars GL60 KV25 | 0.6 / 1.75 | 230 g | $108.99 | none | none | none | none (speed at 24 V) |
+
+"Calc. Kt×I" = torque constant from the ODrive docs × the rated current. It ignores magnetic saturation, so the real peak
+is lower; treat those rows as optimistic until measured. Prices and stock are from the linked pages on 15 Dec 2026, and
+**several ODrive items show as sold out** there.
+
+### Proposed selection
+
+| Joint | Motor | Cycloidal ratio | Calculated margin (cont / peak) | Why |
+|---|---|---|---|---|
+| J0 turret | ODrive M8325s | 15:1 | 2.3 / 3.5 | Same actuator as J1: one gearbox design, one driver type, shared spares |
+| J1 shoulder | ODrive M8325s | 15:1 | 1.57 / 2.8 | Lowest ratio that passes; the hardest joint, so build this one first on the test stand |
+| J2 elbow drive | ODrive M8325s | 15:1 | 6.9 / 12.5 | Sits on the turret, so its mass costs little; a third identical actuator |
+| J3 wrist drive | CubeMars GL80 KV30 | 10:1 | 5.2 / 14 | Light (it rides at the elbow) and has a 30 mm hollow shaft for routing cables |
+| Rail | NEMA 17/23 closed-loop stepper, or a D5065 on an S1 | none (direct on a 20T pulley) | n/a | 0.46 Nm peak is small for either |
+
+That gives **one 15:1 cycloidal design for three joints** (J0, J1, J2) and one smaller 10:1 design for the wrist. The
+J1 actuator is the one to prototype first: it has the highest torque and validates the design for J0 and J2.
+
+**Fallback if the M8325s stays out of stock:** the D6374 at 18:1 covers J0, J1 and J2 (it is also listed as sold out). The D5065 needs 35:1 at J1, which hurts backdrivability. Check stock before the January order.
+
+**Motor drivers (candidates):**
+- [ODrive S1](https://shop.odriverobotics.com/products/odrive-s1): 12–48 V, 40 A continuous with the heat spreader, $149,
+  sold out on 15 Dec 2026. For the M8325s at J1, the calculated continuous motor current is about 25 A (2.1 Nm ÷ 0.083 Nm/A).
+- [moteus-n1](https://mjbots.github.io/moteus/reference/hardware) (mjbots): 10–54 V, 100 A peak, 9 A continuous
+  without cooling or 26 A with it, onboard absolute encoder, CAN-FD, about $149. 26 A only just covers J1, so it needs a heatsink.
+- [ODrive Micro](https://shop.odriverobotics.com/products/odrive-micro): 10–30 V, 3.5 A continuous / 7 A peak, $89, onboard
+  encoder. Fits the GL80 at the wrist (the calculated peak need at the motor is about 0.3 Nm). Sold out on 15 Dec 2026.
+
+**Data issue to resolve:** the GL80 listing gives Kt = 0.17 Nm/A, but KV 30 would imply roughly 0.28–0.32 Nm/A.
+Confirm with CubeMars's datasheet before sizing its driver current.
+
+## 5. HTD 5M belt check
+
+The gearbox sits before the pulley, so the **driver pulley carries the full actuator output torque**. The rating is the
+ContiTech CONTI SYNCHROBELT HTD 5M power table at 100 rpm, converted to torque, with a 1.5 service factor. About 9.7
+teeth are in mesh on the 20T driver, so no teeth-in-mesh derating applies (6 or more teeth).
+
+| Belt | Driver torque at peak | 9 mm | 15 mm | 25 mm | Effective pull |
+|---|---|---|---|---|---|
+| Belt 1, shoulder to elbow (20T → 40T) | 6.15 Nm | 2.86 Nm ✗ | 5.54 Nm ✗ | 9.84 Nm ✓ | 386 N |
+| Belt 2, elbow to wrist (20T → 40T) | 1.56 Nm | 2.86 Nm ✓ | 5.54 Nm ✓ | 9.84 Nm ✓ | 98 N |
+
+(✓ = rating ≥ 1.5 × driver torque.)
+
+**Proposed:** belt 1 **25 mm wide**, 20T → 40T (elbow pulley pitch Ø 64 mm). Belt 2 **9 mm wide**, 20T → 40T.
+The older "9 to 15 mm" rule of thumb is not enough for belt 1 under the conservative load case. To stay at 15 mm, belt 1
+needs a 36T → 72T pair (115 mm elbow pulley) or a 3:1 ratio with a 24T driver (also a 115 mm elbow pulley). The full
+ratio × teeth table is in the generated output. If the force target drops to 10 N, re-run: belt 1 may fit at 15 mm.
+
+Other belt notes:
+- A 20T HTD 5M pulley has a pitch diameter of 31.8 mm and has to spin on bearings around the J1 shaft. Check that a
+  bearing pair fits inside it with enough wall left. If not, move to 24T.
+- Effective pull (386 N peak on belt 1) plus static tension is a radial load on those bearings and on the J1 shaft. Include it when sizing them.
+- Joint coupling: with r1 = 2, moving J1 by Δ changes the elbow angle by −Δ/2 unless the J2 drive compensates. The kinematics in `software/` must include this.
+
+## 6. What to do next
+
+1. Model the arm in Fusion and replace the masses above with Fusion's mass properties (`--params` JSON file). Re-run.
+2. Decide the real contact force target (it drives J0, J1 and belt 1 more than anything else).
+3. Check stock for the M8325s, S1 and Micro; pick between the ODrive and moteus families (one driver family for the whole arm keeps the firmware simpler).
+4. Design the 15:1 cycloidal around the M8325s (15 lobes, 16 pins) and run the disc FEA at the 28.6 Nm peak with a margin.
+5. On the test stand, measure gearbox efficiency, backlash, stiffness and torque vs current, and put the measured
+   efficiency back into the script in place of the 80 % estimate.
+
+## Sources
+
+- ODrive motor data (Kt, current ratings, D6374 torque with S1): [ODrive Motors docs](https://docs.odriverobotics.com/v/latest/hardware/odrive-motors.html)
+- [ODrive M8325s](https://shop.odriverobotics.com/products/m8325s) (price, 840 g, 92 mm)
+- [ODrive D6374 150KV](https://shop.odriverobotics.com/products/odrive-custom-motor-d6374-150kv)
+- [ODrive D5065 270KV](https://shop.odriverobotics.com/products/odrive-custom-motor-d5065)
+- [ODrive controller comparison](https://docs.odriverobotics.com/v/latest/hardware/odrive-comparison.html), [ODrive S1](https://shop.odriverobotics.com/products/odrive-s1), [ODrive Micro](https://shop.odriverobotics.com/products/odrive-micro)
+- [CubeMars GL60 KV25](https://www.cubemars.com/product/gl60-kv25-gimbal-motor.html)
+- [CubeMars GL80 KV30 at RobotShop](https://robotshop.com/products/cubemars-cubemars-gl80-kv30-outrunning-gimbal-motor-gimbal-system-drone-pods-autonomous-driving-navigation)
+- [mjbots mj5208 (price-tracker listing)](https://reach.dog/shop/mjbots-robotic-systems/products/mj5208) and [moteus hardware reference](https://mjbots.github.io/moteus/reference/hardware)
+- HTD 5M ratings and allowable pull: [ContiTech CONTI SYNCHROBELT HTD catalogue (RS Components PDF)](https://docs.rs-online.com/6f9c/0900766b803c5d9d.pdf)
