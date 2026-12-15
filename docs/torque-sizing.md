@@ -112,13 +112,17 @@ J1 actuator is the one to prototype first: it has the highest torque and validat
 
 **Fallback if the M8325s stays out of stock:** the D6374 at 18:1 covers J0, J1 and J2 (it is also listed as sold out). The D5065 needs 35:1 at J1, which hurts backdrivability. Check stock before the January order.
 
-**Motor drivers (candidates):**
-- [ODrive S1](https://shop.odriverobotics.com/products/odrive-s1): 12–48 V, 40 A continuous with the heat spreader, $149,
-  sold out on 15 Dec 2026. For the M8325s at J1, the calculated continuous motor current is about 25 A (2.1 Nm ÷ 0.083 Nm/A).
-- [moteus-n1](https://mjbots.github.io/moteus/reference/hardware) (mjbots): 10–54 V, 100 A peak, 9 A continuous
-  without cooling or 26 A with it, onboard absolute encoder, CAN-FD, about $149. 26 A only just covers J1, so it needs a heatsink.
-- [ODrive Micro](https://shop.odriverobotics.com/products/odrive-micro): 10–30 V, 3.5 A continuous / 7 A peak, $89, onboard
-  encoder. Fits the GL80 at the wrist (the calculated peak need at the motor is about 0.3 Nm). Sold out on 15 Dec 2026.
+**Motor drivers.** The draft BOM (PR #2) picks the mjbots moteus-n1 for the joints. These checks use its published limits:
+- [moteus-n1](https://mjbots.github.io/moteus/reference/hardware): 10–54 V, 100 A peak, 9 A continuous without cooling or
+  26 A with it. For the M8325s at J1, the calculated continuous motor current in the conservative case is about 25.5 A
+  (2.1 Nm ÷ 0.083 Nm/A), so **J1 needs the heatsink or fan**. Holding the arm out horizontally against gravity alone
+  (13.0 Nm at the joint) is about 13 A, still above the uncooled 9 A. Pressing straight down while scanning (5.0 Nm) is
+  about 5 A, within it.
+- [ODrive S1](https://shop.odriverobotics.com/products/odrive-s1): 12–48 V, 40 A continuous with the heat spreader, $149.
+  It would cover J1 without extra cooling, but it was sold out on 15 Dec 2026.
+- For the GL80 at the wrist, the calculated peak need at the motor is about 0.3 Nm including the safety factor, so a
+  small driver is enough: moteus-c1 (20 A peak) or [ODrive Micro](https://shop.odriverobotics.com/products/odrive-micro)
+  (3.5 A continuous / 7 A peak, $89, sold out on 15 Dec 2026).
 
 **Data issue to resolve:** the GL80 listing gives Kt = 0.17 Nm/A, but KV 30 would imply roughly 0.28–0.32 Nm/A.
 Confirm with CubeMars's datasheet before sizing its driver current.
@@ -151,7 +155,7 @@ Other belt notes:
 
 1. Model the arm in Fusion and replace the masses above with Fusion's mass properties (`--params` JSON file). Re-run.
 2. Decide the real contact force target (it drives J0, J1 and belt 1 more than anything else).
-3. Check stock for the M8325s, S1 and Micro; pick between the ODrive and moteus families (one driver family for the whole arm keeps the firmware simpler).
+3. Check stock for the M8325s before the January order, and fold this selection into the BOM (motors are still TBD there).
 4. Design the 15:1 cycloidal around the M8325s (15 lobes, 16 pins) and run the disc FEA at the 28.6 Nm peak with a margin.
 5. On the test stand, measure gearbox efficiency, backlash, stiffness and torque vs current, and put the measured
    efficiency back into the script in place of the 80 % estimate.
