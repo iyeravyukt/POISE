@@ -1,0 +1,6 @@
+# joint: 
+# hardware_rev: 
+# date: 
+# setup: joint held stalled against a load cell lever; current from the driver
+# instruments: 
+current_a,torque_nm
