@@ -1,12 +1,12 @@
 # Electronics architecture
 
-**Status: proposed, December 2026.** Part numbers are in [`bom.csv`](bom.csv). Motor choices wait on joint torque sizing, so currents and wire sizes below are placeholders to re-check.
+**Status: proposed, December 2026.** Part numbers are in [`bom.csv`](bom.csv). Motors and per-joint currents come from [`torque-sizing.md`](torque-sizing.md) (calculated from estimated masses), so re-check wire and fuse sizes when the CAD masses are in.
 
 ## Overview
 
 - **Laptop** runs kinematics, motion planning and the high-level force controller (`software/`). It talks to the microcontroller over USB, through a USB isolator.
 - **Teensy 4.1** runs the C++ firmware (`firmware/`): the fast force loop, safety checks, load cell reading, rail stepper, limit switches and e-stop status. It is the only master on the CAN-FD bus.
-- **Four moteus-n1 drivers** (J0 turret, J1 shoulder, J2 elbow, J3 wrist) run field-oriented control on each BLDC motor. Each reads its motor encoder on board and an **output-side MA600 encoder** after the gearbox.
+- **Four moteus drivers** (n1 on J0 turret, J1 shoulder and J2 elbow drive; c1 on J3 wrist) run field-oriented control on each BLDC motor. Each reads its motor encoder on board and an **output-side MA600 encoder** after the gearbox.
 - **Rail** uses a closed-loop NEMA 23 stepper with its own driver, commanded by step/direction from the Teensy.
 - **24 V bus** from one Mean Well LRS-600-24 feeds all motor drivers. A **hardware e-stop** opens a DC contactor that cuts that bus. The Teensy and encoders' logic side stay powered from USB so they can report what happened.
 
@@ -32,7 +32,7 @@ flowchart LR
         D0["moteus-n1 J0"] --- M0(("J0 motor")) 
         D1["moteus-n1 J1"] --- M1(("J1 motor"))
         D2["moteus-n1 J2"] --- M2(("J2 motor"))
-        D3["moteus-n1 J3"] --- M3(("J3 motor"))
+        D3["moteus-c1 J3"] --- M3(("J3 motor"))
         E0["MA600 J0 output"] --> D0
         E1["MA600 J1 output"] --> D1
         E2["MA600 J2 output"] --> D2
@@ -118,7 +118,7 @@ Rules:
 
 1. **The arm will sag or fall when power is cut.** Cutting motor power is the safest default for a contact task (stop category 0), but the shoulder and elbow carry gravity load and cycloidal gearboxes at low ratios are often back-drivable. Measure how back-drivable your gearbox is on the test stand. Options if it falls too fast: higher gear ratio, a counterbalance spring on J1, a phase-shorting relay for dynamic braking on power loss, or an electromagnetic brake on the shoulder.
 2. **Regenerated energy.** When a joint decelerates or is pushed by hand, the motor acts as a generator and pushes energy back onto the 24 V bus. A Mean Well supply cannot absorb it, so bus voltage rises. moteus limits regenerative power to its configured limit, and at 24 V with a light arm this is probably small. Watch the bus voltage on the test stand. If drivers fault on overvoltage, add a brake resistor with a shunt regulator, or a bus capacitor bank.
-3. **PSU size.** 600 W at 24 V (25 A) is a starting guess. Confirm once motors are picked: sum the realistic simultaneous current, not every driver's peak.
+3. **PSU size and J1 driver heat.** 600 W at 24 V (25 A) is a starting guess. The J1 motor may draw about 25.5 A *phase* current in the conservative case, but holding torque at low speed takes little *bus* power (bus current ≈ mechanical power + losses ÷ 24 V), so the supply sees far less. Measure bus current on the test stand. The phase current does heat the J1 driver: it needs a heatsink and fan.
 4. **Grounding.** Tie all grounds at one point (PSU negative). The CAN ground must be shared between the Teensy and the drivers. The USB isolator keeps the laptop off this ground.
 5. **Encoder magnet temperature.** Keep output encoder magnets and any printed parts below their rated temperature (PETG is about 60 to 65 °C). Set the moteus fault temperature to match, as mjbots recommends for printed housings.
 

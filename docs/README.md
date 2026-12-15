@@ -6,4 +6,5 @@ Design notes and project records.
 - [`bom.md`](bom.md): bill of materials summary, with the full list in [`bom.csv`](bom.csv)
 - [`electronics-architecture.md`](electronics-architecture.md): block diagram, power and e-stop circuit, safety layers
 - [`build-log.md`](build-log.md): dated progress notes and photos
-- Future: torque calculations summary, FEA summary
+- [`torque-sizing.md`](torque-sizing.md): joint torques, motor and belt selection (added in its own PR)
+- Future: FEA summary

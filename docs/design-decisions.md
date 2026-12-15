@@ -15,7 +15,7 @@ Reads the true joint angle including gear play and belt stretch.
 Mounted between the wrist and a fixed tool holder. A 6-axis force/torque sensor is an optional later upgrade.
 
 ## D5. Joint drivers: mjbots moteus-n1 on one CAN-FD bus (proposed)
-Chosen because it reads a second, output-side encoder and can close the position loop on it (matches D3), has current sensing for torque estimates, and daisy-chains on CAN-FD. Alternatives: moteus-c1 for light joints, ODrive S1, or a budget B-G431B-ESC1 with SimpleFOC. Final pick per joint waits on torque sizing. See [bom.md](bom.md).
+Chosen because it reads a second, output-side encoder and can close the position loop on it (matches D3), has current sensing for torque estimates, and daisy-chains on CAN-FD. Per [torque-sizing.md](torque-sizing.md): n1 on J0, J1, J2 (J1 with heatsink and fan, about 25.5 A continuous in the conservative case) and a moteus-c1 on the J3 wrist. Alternatives: moteus-x1 for J1, ODrive S1, or a budget B-G431B-ESC1 with SimpleFOC. See [bom.md](bom.md).
 
 ## D6. Microcontroller: Teensy 4.1 (proposed)
 Faster (600 MHz) and quicker to start with than an STM32 Nucleo, with one CAN-FD port for the drivers. Trade-off: no SWD hardware debugging. See the comparison in [bom.md](bom.md).
