@@ -11,11 +11,11 @@ Milestone: **M1 Design freeze**
 Torque sizing comes first: motors, gear ratios, belts and structure all depend on it.
 
 1. Set requirements: reach, rail travel, payload, tip force range, speed
-2. Joint torque sizing (`poise-size`, then add dynamic loads and a safety factor)
+2. Joint torque sizing (`analysis/sizing/`), including dynamic loads and a safety factor
 3. Choose a motor for each joint
 4. Choose cycloidal ratio and lobe/pin count per joint
 5. Size J2/J3 belts and pulleys for full joint torque (HTD 5M, width, ratio)
-6. Choose microcontroller, motor drivers, encoders and load cell amplifier
+6. Confirm microcontroller, motor drivers, encoders and load cell amplifier (proposed in the electronics architecture)
 7. CAD: cycloidal gearbox v1 for J1 (the first test joint)
 8. FEA: cycloidal disc stress and deflection
 9. CAD: single-joint test stand (input lock, lever arm, load cell)
@@ -70,7 +70,7 @@ Milestone: **M4 Force control demo**
 
 ## Already in the repo
 
-- `software/`: forward/inverse kinematics, belt coupling, statics and the `poise-size` sizing tool, with tests
+- `software/`: forward/inverse kinematics, belt coupling and statics, with tests
 - `firmware/`: PlatformIO project with tested encoder, load cell, motor channel, PID, safety and serial protocol modules; hardware drivers are stubs
 - `analysis/matlab/`: backlash/stiffness, efficiency, torque constant and force tracking functions with self-checks
 - `test-data/templates/`: CSV headers for each planned test

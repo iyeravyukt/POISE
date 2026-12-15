@@ -4,7 +4,7 @@ C++ firmware for the POISE microcontroller, built with [PlatformIO](https://plat
 
 ## Status
 
-Skeleton only. The microcontroller, motor drivers, encoders and load cell amplifier are not chosen yet. **Teensy 4.1 is a provisional build target** so the code compiles in CI; change `[env:teensy41]` in `platformio.ini` once the board is picked.
+Skeleton only. The microcontroller, motor drivers, encoders and load cell amplifier are not chosen yet. **Teensy 4.1** is the build target, matching the proposed electronics architecture (Teensy as CAN-FD master for the joint drivers). Change `[env:teensy41]` in `platformio.ini` if that changes.
 
 ## Layout
 

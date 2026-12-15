@@ -1,4 +1,4 @@
-"""POISE laptop-side software: kinematics, belt coupling, statics and joint sizing.
+"""POISE laptop-side software: kinematics, belt coupling and statics.
 
 Units are SI throughout: metres, radians, newtons, newton-metres, kilograms.
 """

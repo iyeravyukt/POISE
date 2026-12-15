@@ -1,6 +1,7 @@
 """Static joint loads from gravity and a tip force.
 
-Used for joint torque sizing, the first winter-break task. Every mass and
+Used for gravity compensation in the controller and to cross-check the
+torque sizing in analysis/sizing/ against the kinematic model. Every mass and
 distance comes from the CAD or a datasheet; nothing here has defaults.
 """
 

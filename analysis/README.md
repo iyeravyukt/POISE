@@ -4,7 +4,7 @@ Engineering analysis and test-data processing.
 
 ## Layout
 - `matlab/`: functions that turn files in `test-data/raw/` into numbers and plots in `test-data/processed/`. Written to run in both MATLAB and GNU Octave.
-- `sizing/`: joint torque sizing inputs (`arm_params.template.json`, run with `poise-size` from `software/`).
+- `sizing/`: joint torque sizing and other hand calculations.
 - `fea/`: FEA setups and results (starting with the cycloidal disc), with a short note on loads, boundary conditions and mesh for each study.
 
 ## MATLAB functions
