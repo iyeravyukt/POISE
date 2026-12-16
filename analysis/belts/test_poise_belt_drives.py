@@ -62,7 +62,18 @@ def test_hub_load_is_about_twice_ti(results):
 
 def test_effective_pull_hand_calc(results):
     r1 = results[0]
-    assert r1["te_peak"] == pytest.approx(6.30 / (0.04775 / 2), rel=1e-3)
+    assert r1["te_peak"] == pytest.approx(bd.DRIVES[0].torque_peak / (0.04775 / 2), rel=1e-3)
+
+
+def test_model_link_lengths_match_stock_belt_centres(results):
+    """model/poise_arm.toml link1/link2 must be the centre distance the stock belts give."""
+    for r in results:
+        assert r["model_center"] == pytest.approx(r["c_nominal"], abs=0.5)
+
+
+def test_torques_come_from_the_sizing():
+    assert 5.0 < bd.DRIVES[0].torque_peak < 8.0  # J2 drive, about 6.3 Nm (calculated)
+    assert bd.DRIVES[1].torque_peak < bd.DRIVES[0].torque_peak
 
 
 def test_stiffness_matches_sim_formula(results):

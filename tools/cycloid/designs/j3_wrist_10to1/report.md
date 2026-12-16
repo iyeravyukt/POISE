@@ -1,6 +1,6 @@
 # Cycloidal stage report: j3_wrist_10to1
 
-Generated 2026-12-15 by `tools/cycloid` (POISE). Overall: **PASS**.
+Generated 2026-12-16 by `tools/cycloid` (POISE). Overall: **PASS**.
 
 > These are **design estimates** from an idealised model (rigid parts, zero clearance, perfect load sharing, no friction). They are not test results. Real peak forces are higher because clearances put the load on fewer pins. Confirm with FEA and with measurements on the test stand.
 
@@ -26,7 +26,7 @@ Generated 2026-12-15 by `tools/cycloid` (POISE). Overall: **PASS**.
 | `efficiency` | 0.8 |
 | `input_rpm` | 382.0 |
 | `eccentric_bearing_c_n` | 0.0 |
-| `output_radial_load_n` | 386.0 |
+| `output_radial_load_n` | 0.0 |
 | `disc_material` | al7075 |
 | `pin_material` | steel |
 | `allowable_contact_mpa` | 0.0 |
@@ -67,7 +67,6 @@ Generated 2026-12-15 by `tools/cycloid` (POISE). Overall: **PASS**.
 | Eccentric bearing radial load | 79.7 N peak, 77.4 N mean | per disc |
 | Peak Hertz contact stress | 206 MPa | E* = 58797 MPa |
 | Input shaft support bearings | radial forces cancel (ideal), couple = bearing load x disc spacing | size the input shaft bearings for this couple |
-| External radial load on output | 386.0 N | your input (e.g. belt pull); add to output bearing selection with its moment arm |
 
 ## Checks
 

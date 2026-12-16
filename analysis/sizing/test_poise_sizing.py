@@ -72,3 +72,42 @@ def test_default_run_is_sane():
     assert j1["gravity_max"] > 0
     assert j1["peak_req"] >= j1["continuous_req"] >= j1["gravity_max"]
     assert res["rail"]["force_peak"] > res["rail"]["force_cont"] > 0
+
+
+def _load_toml(path):
+    if sys.version_info >= (3, 11):
+        import tomllib
+    else:  # pragma: no cover
+        import tomli as tomllib
+    with open(path, "rb") as fh:
+        return tomllib.load(fh)
+
+
+def test_params_come_from_the_shared_model():
+    """Geometry, masses and belts are read from model/poise_arm.toml, not typed in here."""
+    from poise.params import load_arm_params
+
+    arm = load_arm_params()
+    g = ps.DEFAULT_PARAMS["geometry"]
+    assert (g["L1"], g["L2"], g["L_tool"]) == (arm.geometry.link1, arm.geometry.link2, arm.geometry.tool)
+    b = ps.DEFAULT_PARAMS["belts"]
+    assert b["driver_teeth_1"] == arm.belts["drive2_teeth"]
+    assert b["r1"] == arm.belts["driven2_teeth"] / arm.belts["drive2_teeth"]
+
+
+def test_cycloid_examples_carry_the_sized_torque():
+    """The cycloid examples (and through them the test stand) use this script's peak torques.
+
+    Fails when the sizing moves by more than rounding: update output_torque_nm in
+    tools/cycloid/examples/*.toml, regenerate the designs and run cad/j1-test-stand/stand_calcs.py.
+    """
+    res = ps.run(copy.deepcopy(ps.DEFAULT_PARAMS))
+    acts = {a["actuator"]: a for a in res["actuators"]}
+    j1 = acts["J1 shoulder"]["peak_req"]
+    j3 = acts["J3 wrist drive (at elbow)"]["peak_req"]
+    ex = os.path.join(ps.REPO, "tools", "cycloid", "examples")
+    for name in ("j1_shoulder_15to1.toml", "j1_shoulder_15to1_revb.toml"):
+        t = _load_toml(os.path.join(ex, name))["loads"]["output_torque_nm"]
+        assert abs(t - j1) <= 0.05, f"{name}: {t} N*m vs sized J1 peak {j1:.2f} N*m"
+    t3 = _load_toml(os.path.join(ex, "j3_wrist_10to1.toml"))["loads"]["output_torque_nm"]
+    assert abs(t3 - j3) <= 0.05, f"j3_wrist_10to1.toml: {t3} N*m vs sized J3 peak {j3:.2f} N*m"

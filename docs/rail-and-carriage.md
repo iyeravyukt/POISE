@@ -14,7 +14,7 @@ Full generated output: [`analysis/rail/output/rail_results.md`](../analysis/rail
 
 | Decision | Proposal | Why |
 |---|---|---|
-| Guide | 2 × **HGR20** rails, 4 × **HGH20CA** blocks, rails 180 mm apart, blocks 200 mm apart ([VXB 1000 mm kit, $118.87](https://vxb.com/products/heavy-duty-hgr20-1000mm-linear-guide-rail-kit-with)) | Strength is not the issue: even derated 50 %, the worst block has a static safety factor of about 85. Two rails far apart give the carriage a stiff base for force control. Already in the BOM (RAIL-1) |
+| Guide | 2 × **HGR20** rails, 4 × **HGH20CA** blocks, rails 180 mm apart, blocks 200 mm apart ([VXB 1000 mm kit, $118.87](https://vxb.com/products/heavy-duty-hgr20-1000mm-linear-guide-rail-kit-with)) | Strength is not the issue: even derated 50 %, the worst block has a static safety factor of about 84. Two rails far apart give the carriage a stiff base for force control. Already in the BOM (RAIL-1) |
 | Length | **1000 mm** rails, about **0.64 m** of carriage travel | Fits a 0.6 m phantom sweep, spans three 16 in studs, matches the kit. 1500 mm is the upgrade |
 | Drive | **HTD 5M, 15 mm, steel-cord belt** with a 20T pulley on the closed-loop NEMA 23 already in the BOM (MOT-4) | 6× torque margin, 4,000 steps/s at top speed, no speed limit from length. A ball screw would cap speed at about 0.13 m/s on 1 m |
 | Wall mount | Each rail on its own **2080 extrusion**, lag-screwed through to the studs, 2 screws per stud per extrusion | Worst design tension about 140 N per screw against about 2,000 N working capacity (calculated). **Wall type still unknown: see below** |
@@ -49,8 +49,10 @@ wall you can't drill (dorm or rented room), doesn't work. Options, best first:
 | Wall assembly (extrusions, rails, motor, belt, switches) | 11.5 kg | |
 | Guide friction coefficient | 0.01 | |
 
-**This raises the moving mass from 8.2 kg (torque sizing) to 9.85 kg**, because the carriage estimate here is 4.2 kg
-instead of 2.5 kg. The rail motor still has a 6× margin, so nothing else changes.
+**This raised the moving mass from 8.2 kg (first torque sizing) to 9.85 kg**, because the carriage estimate here is 4.2 kg
+instead of 2.5 kg. The carriage masses now live in [`model/poise_arm.toml`](../model/poise_arm.toml), so the torque
+sizing uses the same 9.85 kg, and the J0 axis (160 mm out) and J1 height (60 mm above the block centre) there match
+this page. The rail motor still has a 6× margin, so nothing else changes.
 
 ## 2. Guide choice and moment loads
 
@@ -61,13 +63,13 @@ stiffness (the usual catalogue method for 2 rails, 4 blocks), and takes the equi
 `P = |radial| + |lateral|` (X = Y = 1 for 4-way equal-load blocks, per [THK's equivalent load table](https://www.thk.com/eu/en/products/lm_guide/selection/0004/)).
 
 Worst case (calculated): arm straight out at 30° yaw, pushing 20 N diagonally, while the rail accelerates. Moment at the
-blocks: **38.3 Nm** about the rail axis, 18.9 Nm and 15.0 Nm about the other two.
+blocks: **38.7 Nm** about the rail axis, 19.2 Nm and 15.2 Nm about the other two.
 
 | Guide | C (N) | C0 (N) | Worst block P (N) | Static SF C0/P | Life at worst load |
 |---|---:|---:|---:|---:|---:|
-| HIWIN HGH20CA, genuine | 27,100 | 36,680 | 216 | 170 | about 3 × 10⁷ km |
-| Unbranded HGH20CA (the kit), derated to 50 % | 13,550 | 18,340 | 216 | 85 | about 4 × 10⁶ km |
-| HIWIN MGN15H | 6,370 | 9,110 | 216 | 42 | about 4 × 10⁵ km |
+| HIWIN HGH20CA, genuine | 27,100 | 36,680 | 218 | 168 | about 3 × 10⁷ km |
+| Unbranded HGH20CA (the kit), derated to 50 % | 13,550 | 18,340 | 218 | 84 | about 4 × 10⁶ km |
+| HIWIN MGN15H | 6,370 | 9,110 | 218 | 42 | about 4 × 10⁵ km |
 
 Ratings are sourced ([HGH20CA](https://www.lily-bearing.com/products/hgh20ca1r820zac/),
 [MGN15H](https://damencnc.com/userdata/file/3455-3_HIWIN_MGN_and_MGW_Product_Catalog_2023.pdf)); the 50 % derating of
@@ -133,7 +135,7 @@ current when standing still, which lowers holding stiffness; check its settings.
 - **Cable carrier** (drag chain) from the carriage to the fixed end, for the moteus CAN/power cables and the load cell
   cable. Size it once the cable bundle is known. Keep the CAN pair twisted.
 - **Switch trip dogs:** a small tab on the carriage that presses the roller levers at each end.
-- In Fusion, check the J0 shelf deflection under the worst moment (38 Nm, calculated): it is a cantilever and will be the
+- In Fusion, check the J0 shelf deflection under the worst moment (39 Nm, calculated): it is a cantilever and will be the
   softest part of the carriage.
 
 ## 6. Wall mounting and anchor loads

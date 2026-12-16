@@ -1,9 +1,11 @@
 # Candidate 10:1 stage for the J3 wrist drive (CubeMars GL80 KV30, 87 mm dia).
 #
-# Loads from the joint torque sizing (docs/torque-sizing.md, PR #3):
-# 1.5 N*m continuous, 1.6 N*m peak at the output, 4 rad/s max, 80 % assumed
-# efficiency, 386 N belt pull on the 20T output pulley. Calculated from
-# ESTIMATED masses, not measured. Geometry is a FIRST GUESS.
+# Loads from the joint torque sizing (docs/torque-sizing.md, analysis/sizing on
+# model/poise_arm.toml): 1.5 N*m continuous, 1.6 N*m peak at the output, 4 rad/s
+# max, 80 % assumed efficiency. The 24T belt-2 pulley spins on its own bearings
+# on a stub fixed to link 2 (docs/belt-drives.md), so the belt pull does not load
+# this gearbox's output. Calculated from ESTIMATED masses, not measured.
+# Geometry is a FIRST GUESS.
 
 name = "j3_wrist_10to1"
 
@@ -30,7 +32,7 @@ output_torque_nm = 1.6
 efficiency = 0.8
 input_rpm = 382.0                # 4 rad/s output x 10 = 40 rad/s input
 eccentric_bearing_c_n = 0.0
-output_radial_load_n = 386.0     # belt 1 effective pull (PR #3)
+output_radial_load_n = 0.0       # belt tension stays in link 2 (stub-mounted pulley)
 
 [materials]
 disc_material = "al7075"

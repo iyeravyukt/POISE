@@ -147,50 +147,84 @@ class Drive:
     torque_cont: float
     torque_peak: float
     idler_od: float  # mm, backside idler sleeve OD (design choice; check belt maker's minimum)
-    target_center: float  # mm, the link length the sizing assumed
+    model_center: float  # mm, the link length in model/poise_arm.toml (should match c_nominal)
 
 
 SKF_61804 = Bearing("SKF 61804-2RS1 (6804-2RS)", 20, 32, 7, 4030, 2320, "rs_61804")
 SKF_61803 = Bearing("SKF 61803-2RS1 (6803-2RS)", 17, 26, 5, 2030, 1270, "rs_61803")
 
-# Torques: analysis/sizing/output/actuator_torques.csv, re-run with these centre
-# distances and driver tooth counts (see docs/belt-drives.md section 2). ESTIMATES.
-DRIVES = (
-    Drive(
-        key="belt1",
-        title="Belt 1: shoulder (J2 drive) -> elbow",
-        driver_teeth=30,
-        driven_teeth=60,
-        width_mm=25,
-        belt_teeth=200,
-        belt_part="Gates PowerGrip HTD 1000-5M-25",
-        driver_part="Optibelt ZRS 305M25 (steel, pilot bore), bored out for bearings",
-        driven_part="Optibelt ZRS 605M25 (aluminium, pilot bore)",
-        stub_dia=20.0,
-        bearing=SKF_61804,
-        torque_cont=5.94,
-        torque_peak=6.30,
-        idler_od=40.0,
-        target_center=380.0,
-    ),
-    Drive(
-        key="belt2",
-        title="Belt 2: elbow (J3 drive) -> wrist",
-        driver_teeth=24,
-        driven_teeth=48,
-        width_mm=9,
-        belt_teeth=160,
-        belt_part="Gates PowerGrip HTD 800-5M-09",
-        driver_part="Optibelt ZRS 245M9 (steel, pilot bore), bored out for bearings",
-        driven_part="Optibelt ZRS 485M9 (aluminium, pilot bore)",
-        stub_dia=17.0,
-        bearing=SKF_61803,
-        torque_cont=1.54,
-        torque_peak=1.56,
-        idler_od=32.0,
-        target_center=300.0,
-    ),
-)
+
+
+def _model_and_sizing():
+    """Shared arm model (teeth, widths, link lengths) and the torque sizing run on it."""
+    sys.path.insert(0, os.path.join(REPO, "software", "src"))
+    sys.path.insert(0, os.path.join(REPO, "analysis", "sizing"))
+    import poise_sizing  # noqa: E402  (also puts software/src on the path)
+    from poise.params import load_arm_params  # noqa: E402
+
+    model = load_arm_params()
+    res = poise_sizing.run(poise_sizing.copy.deepcopy(poise_sizing.DEFAULT_PARAMS))
+    acts = {a["actuator"]: a for a in res["actuators"]}
+    return model, acts
+
+
+def build_drives() -> tuple[Drive, Drive]:
+    """Belt drives with teeth, widths and link lengths from model/poise_arm.toml and the
+    actuator torques from analysis/sizing (re-run on the same model). Part numbers are
+    this script's picks; a check below stops them drifting from the model's teeth."""
+    model, acts = _model_and_sizing()
+    b, g = model.belts, model.geometry
+    j2 = acts["J2 elbow drive (at shoulder)"]
+    j3 = acts["J3 wrist drive (at elbow)"]
+    drives = (
+        Drive(
+            key="belt1",
+            title="Belt 1: shoulder (J2 drive) -> elbow",
+            driver_teeth=int(b["drive2_teeth"]),
+            driven_teeth=int(b["driven2_teeth"]),
+            width_mm=int(b["width_mm"][0]),
+            belt_teeth=int(b["belt_teeth"][0]),
+            belt_part="Gates PowerGrip HTD 1000-5M-25",
+            driver_part="Optibelt ZRS 305M25 (steel, pilot bore), bored out for bearings",
+            driven_part="Optibelt ZRS 605M25 (aluminium, pilot bore)",
+            stub_dia=20.0,
+            bearing=SKF_61804,
+            torque_cont=j2["continuous_req"],
+            torque_peak=j2["peak_req"],
+            idler_od=40.0,
+            model_center=g.link1 * 1000,
+        ),
+        Drive(
+            key="belt2",
+            title="Belt 2: elbow (J3 drive) -> wrist",
+            driver_teeth=int(b["drive3_teeth"]),
+            driven_teeth=int(b["driven3_teeth"]),
+            width_mm=int(b["width_mm"][1]),
+            belt_teeth=int(b["belt_teeth"][1]),
+            belt_part="Gates PowerGrip HTD 800-5M-09",
+            driver_part="Optibelt ZRS 245M9 (steel, pilot bore), bored out for bearings",
+            driven_part="Optibelt ZRS 485M9 (aluminium, pilot bore)",
+            stub_dia=17.0,
+            bearing=SKF_61803,
+            torque_cont=j3["continuous_req"],
+            torque_peak=j3["peak_req"],
+            idler_od=32.0,
+            model_center=g.link2 * 1000,
+        ),
+    )
+    # The part numbers encode teeth, width and belt length: refuse to run if the model moved.
+    expect = ((30, 60, 25, 200), (24, 48, 9, 160))
+    for d, e in zip(drives, expect, strict=True):
+        got = (d.driver_teeth, d.driven_teeth, d.width_mm, d.belt_teeth)
+        if got != e:
+            raise SystemExit(
+                f"{d.key}: model/poise_arm.toml has {got} but the part numbers here are for {e}. "
+                "Pick new parts in DRIVES and update this check."
+            )
+    return drives
+
+
+DRIVES = build_drives()
 
 # Belt tensile stiffness. SOURCED: Gates "Synchronous Belt Data Summary" (17611-T 3/07)
 # lists 86,000 lb/in/in for 1 in wide 5M PowerGrip HTD (force per unit strain), i.e.
@@ -321,6 +355,7 @@ def analyse(drive: Drive, csp: float = CSP_GATES_N_PER_MM) -> dict:
         "belt_length": belt_len,
         "c_belt_only": c_belt,
         "c_nominal": c_nom,
+        "model_center": drive.model_center,
         "free_span": span,
         "wrap_small_deg": wrap,
         "teeth_in_mesh": teeth_in_mesh,
@@ -354,7 +389,8 @@ def analyse(drive: Drive, csp: float = CSP_GATES_N_PER_MM) -> dict:
 
 
 def sim_assumed_joint_stiffness(width_mm: float, span_m: float) -> float:
-    """Belt stiffness the force sim used: 2 EA w / span x r^2, 40T driven pulley."""
+    """Belt stiffness of the first sizing's belts (20T -> 40T) with the sim's EA:
+    2 EA w / span x r^2, 40T driven pulley. Kept for comparison only."""
     r = pitch_dia(40) / 2000
     return 2 * CSP_SIM_N_PER_MM * width_mm / span_m * r**2
 
@@ -536,15 +572,20 @@ def sim_check(results: list[dict]) -> list[dict]:
     )
     from poise.sim.simulate import metrics
 
-    base = assumed_parameters()
+    base = assumed_parameters()  # already this design's teeth and widths (model/poise_arm.toml)
     r1, r2 = results
     design_tr = replace(
         base.transmission,
         belt_span=(r1["free_span"] / 1000, r2["free_span"] / 1000),
         driven_pulley_radius=(r1["driven_pd"] / 2000, r2["driven_pd"] / 2000),
     )
+    first_sizing_tr = replace(
+        base.transmission,
+        belt_span=(0.38, 0.30),
+        driven_pulley_radius=(pitch_dia(40) / 2000, pitch_dia(40) / 2000),
+    )
     cases = {
-        "sim baseline (40T driven, EA 8 kN/mm)": base,
+        "first sizing belts (40T driven, EA 8 kN/mm)": replace(base, transmission=first_sizing_tr),
         "this design, EA 8 kN/mm (sim's guess)": replace(base, transmission=design_tr),
         "this design, EA 15.06 kN/mm (Gates cord)": replace(
             base, transmission=replace(design_tr, belt_ea_per_mm=CSP_GATES_N_PER_MM)
@@ -596,6 +637,7 @@ def write_report(results, coupling, out_dir, sim_rows=None):
         ("Belt pitch length (mm)", "belt_length", "{:.0f}"),
         ("Centre distance, belt alone (mm)", "c_belt_only", "{:.2f}"),
         ("Nominal centre distance with idler (mm)", "c_nominal", "{:.2f}"),
+        ("Link length in model/poise_arm.toml (mm)", "model_center", "{:.1f}"),
         ("Free span (mm)", "free_span", "{:.1f}"),
         ("Wrap on small pulley (deg)", "wrap_small_deg", "{:.1f}"),
         ("Teeth in mesh, small pulley", "teeth_in_mesh", "{:.1f}"),
@@ -862,7 +904,7 @@ def plot(results, out_dir):
     des8 = [r["k_joint_belt"] * CSP_SIM_N_PER_MM / r["csp"] for r in results]
     des15 = [r["k_joint_belt"] for r in results]
     series = [
-        ("Sim baseline (40T, EA 8 kN/mm)", sim_vals, "#84b9f3"),
+        ("First sizing belts (40T, EA 8 kN/mm)", sim_vals, "#84b9f3"),
         ("This design, EA 8 kN/mm", des8, "#257de0"),
         ("This design, Gates cord 15.1 kN/mm (upper bound)", des15, "#0e3d7e"),
     ]

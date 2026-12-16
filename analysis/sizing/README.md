@@ -6,8 +6,10 @@ Hand-calculation scripts for sizing. Every output is **calculated** from **estim
 
 Joint torque sizing for the rail, J0 turret, J1 shoulder, J2 elbow (belt-driven from the shoulder) and J3 wrist (belt-driven from the elbow). It also screens candidate motors and cycloidal ratios, and checks HTD 5M belt widths. The write-up is in [`docs/torque-sizing.md`](../../docs/torque-sizing.md).
 
+Geometry, masses, belt teeth and the pose range are read from [`model/poise_arm.toml`](../../model/poise_arm.toml) (through `software/src/poise/params.py`), so edit them there. Loads and drive assumptions (tip force, accelerations, efficiency, safety factor) are in the script.
+
 ```bash
-pip install numpy matplotlib            # matplotlib is optional (plot only)
+pip install -e 'software[dev]' matplotlib   # numpy + the poise package (for the shared model); matplotlib for the plot
 python analysis/sizing/poise_sizing.py  # writes analysis/sizing/output/
 python analysis/sizing/poise_sizing.py --dump-params > my_params.json   # edit, then:
 python analysis/sizing/poise_sizing.py --params my_params.json

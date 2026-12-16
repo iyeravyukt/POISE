@@ -9,18 +9,18 @@ Contact force 20 N, safety factor 1.5, gearbox efficiency 0.8, bus 24 V, belt ra
 
 | Actuator | Gravity max (Nm) | Tip force only (Nm) | Continuous req. (Nm) | Inertia (kg m²) | Accel (rad/s²) | Peak req. (Nm) | Torque at joint (Nm) |
 |---|---|---|---|---|---|---|---|
-| J0 turret | 0.00 | 17.00 | 17.00 | 1.094 | 5.0 | 22.47 | 22.47 |
-| J1 shoulder | 12.98 | 12.40 | 25.38 | 0.637 | 5.0 | 28.56 | 28.56 |
-| J2 elbow drive (at shoulder) | 2.19 | 3.60 | 5.79 | 0.035 | 10.0 | 6.15 | 12.29 |
+| J0 turret | 0.00 | 17.30 | 17.30 | 1.133 | 5.0 | 22.97 | 22.97 |
+| J1 shoulder | 13.20 | 12.61 | 25.81 | 0.660 | 5.0 | 29.11 | 29.11 |
+| J2 elbow drive (at shoulder) | 2.26 | 3.69 | 5.95 | 0.037 | 10.0 | 6.32 | 12.63 |
 | J3 wrist drive (at elbow) | 0.34 | 1.20 | 1.54 | 0.001 | 10.0 | 1.56 | 3.11 |
 
 Continuous = worst pose of |gravity| + tip force in its worst direction. Peak adds inertia × acceleration at that pose.
 For the belt-driven joints, the actuator output is the driver pulley, so torque at the joint = actuator torque × belt ratio.
 
-- J1 shoulder: worst pose th1, q2, q3 = 0°, 0°, 0°; while pressing straight down the requirement is 5.00 Nm.
-- J2 elbow drive (at shoulder): worst pose th1, q2, q3 = -90°, -90°, 0°; while pressing straight down the requirement is 1.41 Nm.
-- J3 wrist drive (at elbow): worst pose th1, q2, q3 = -90°, -30°, -60°; while pressing straight down the requirement is 0.86 Nm.
-- J0 turret: overturning moment on the J0 bearing with the arm horizontal is 16.67 Nm (tip radius 0.85 m). Size the J0 bearing (crossed-roller or angular-contact pair) for this, not the motor.
+- J1 shoulder: worst pose th1, q2, q3 = 0°, 0°, 0°; while pressing straight down the requirement is 5.07 Nm.
+- J2 elbow drive (at shoulder): worst pose th1, q2, q3 = -40°, -140°, 0°; while pressing straight down the requirement is 1.43 Nm.
+- J3 wrist drive (at elbow): worst pose th1, q2, q3 = -85°, -20°, -75°; while pressing straight down the requirement is 0.86 Nm.
+- J0 turret: overturning moment on the J0 bearing with the arm horizontal is 16.95 Nm (tip radius 0.87 m). Size the J0 bearing (crossed-roller or angular-contact pair) for this, not the motor.
 
 ## Motor options per actuator
 
@@ -28,38 +28,38 @@ Smallest cycloidal ratio from the candidate list that meets continuous, peak and
 SF = delivered output torque / required torque (after gearbox efficiency). The peak requirement here also includes
 the motor rotor's reflected inertia (rotor inertia × ratio² × acceleration). 'none' means no ratio in the list works.
 
-### J0 turret  (cont 17.00 Nm, peak 22.47 Nm, speed 1.50 rad/s at output)
+### J0 turret  (cont 17.30 Nm, peak 22.97 Nm, speed 1.50 rad/s at output)
 
 | Motor | Ratio | Out cont (Nm) | Out peak (Nm) | SF cont | SF peak | Out speed (rad/s) | Torque basis |
 |---|---|---|---|---|---|---|---|
 | CubeMars GL60 KV25 | none (too low: continuous torque even at 40:1) | | | | | | manufacturer page: rated 0.6 Nm, peak 1.75 Nm |
-| CubeMars GL80 KV30 | 35:1 | 28.00 | 81.20 | 1.65 | 3.52 | 1.51 | RobotShop listing: rated 1 Nm, peak 2.9 Nm |
-| mjbots mj5208 330KV | 30:1 | n/a | 40.80 | n/a | 1.78 | 19.35 | seller page: peak 1.7 Nm, continuous not published |
-| ODrive D5065 270KV | 25:1 | 28.00 | 52.80 | 1.65 | 2.32 | 19.00 | calculated Kt*I: 0.031 Nm/A x 45 A cont / 85 A peak (ignores saturation) |
-| ODrive D6374 150KV | 12:1 | 26.46 | 47.62 | 1.56 | 2.11 | 21.99 | ODrive docs: ~2.756 Nm cont, ~4.96 Nm peak with S1 at 48 V |
-| ODrive M8325s 100KV | 10:1 | 26.56 | 53.12 | 1.56 | 2.36 | 17.59 | calculated Kt*I: 0.083 Nm/A x 40 A cont / 80 A peak (ignores saturation) |
+| CubeMars GL80 KV30 | 35:1 | 28.00 | 81.20 | 1.62 | 3.44 | 1.51 | RobotShop listing: rated 1 Nm, peak 2.9 Nm |
+| mjbots mj5208 330KV | 30:1 | n/a | 40.80 | n/a | 1.74 | 19.35 | seller page: peak 1.7 Nm, continuous not published |
+| ODrive D5065 270KV | 25:1 | 28.00 | 52.80 | 1.62 | 2.27 | 19.00 | calculated Kt*I: 0.031 Nm/A x 45 A cont / 85 A peak (ignores saturation) |
+| ODrive D6374 150KV | 12:1 | 26.46 | 47.62 | 1.53 | 2.07 | 21.99 | ODrive docs: ~2.756 Nm cont, ~4.96 Nm peak with S1 at 48 V |
+| ODrive M8325s 100KV | 10:1 | 26.56 | 53.12 | 1.54 | 2.31 | 17.59 | calculated Kt*I: 0.083 Nm/A x 40 A cont / 80 A peak (ignores saturation) |
 
-### J1 shoulder  (cont 25.38 Nm, peak 28.56 Nm, speed 1.50 rad/s at output)
+### J1 shoulder  (cont 25.81 Nm, peak 29.11 Nm, speed 1.50 rad/s at output)
 
 | Motor | Ratio | Out cont (Nm) | Out peak (Nm) | SF cont | SF peak | Out speed (rad/s) | Torque basis |
 |---|---|---|---|---|---|---|---|
 | CubeMars GL60 KV25 | none (too low: continuous torque even at 40:1) | | | | | | manufacturer page: rated 0.6 Nm, peak 1.75 Nm |
 | CubeMars GL80 KV30 | none (too low: continuous torque even at 40:1) | | | | | | RobotShop listing: rated 1 Nm, peak 2.9 Nm |
-| mjbots mj5208 330KV | 35:1 | n/a | 47.60 | n/a | 1.63 | 16.59 | seller page: peak 1.7 Nm, continuous not published |
-| ODrive D5065 270KV | 35:1 | 39.20 | 73.92 | 1.54 | 2.53 | 13.57 | calculated Kt*I: 0.031 Nm/A x 45 A cont / 85 A peak (ignores saturation) |
-| ODrive D6374 150KV | 18:1 | 39.69 | 71.42 | 1.56 | 2.49 | 14.66 | ODrive docs: ~2.756 Nm cont, ~4.96 Nm peak with S1 at 48 V |
-| ODrive M8325s 100KV | 15:1 | 39.84 | 79.68 | 1.57 | 2.78 | 11.73 | calculated Kt*I: 0.083 Nm/A x 40 A cont / 80 A peak (ignores saturation) |
+| mjbots mj5208 330KV | 35:1 | n/a | 47.60 | n/a | 1.60 | 16.59 | seller page: peak 1.7 Nm, continuous not published |
+| ODrive D5065 270KV | 35:1 | 39.20 | 73.92 | 1.52 | 2.49 | 13.57 | calculated Kt*I: 0.031 Nm/A x 45 A cont / 85 A peak (ignores saturation) |
+| ODrive D6374 150KV | 18:1 | 39.69 | 71.42 | 1.54 | 2.44 | 14.66 | ODrive docs: ~2.756 Nm cont, ~4.96 Nm peak with S1 at 48 V |
+| ODrive M8325s 100KV | 15:1 | 39.84 | 79.68 | 1.54 | 2.73 | 11.73 | calculated Kt*I: 0.083 Nm/A x 40 A cont / 80 A peak (ignores saturation) |
 
-### J2 elbow drive (at shoulder)  (cont 5.79 Nm, peak 6.15 Nm, speed 3.00 rad/s at output)
+### J2 elbow drive (at shoulder)  (cont 5.95 Nm, peak 6.32 Nm, speed 3.00 rad/s at output)
 
 | Motor | Ratio | Out cont (Nm) | Out peak (Nm) | SF cont | SF peak | Out speed (rad/s) | Torque basis |
 |---|---|---|---|---|---|---|---|
 | CubeMars GL60 KV25 | none (torque and speed can't both be met by one ratio) | | | | | | manufacturer page: rated 0.6 Nm, peak 1.75 Nm |
-| CubeMars GL80 KV30 | 12:1 | 9.60 | 27.84 | 1.66 | 4.43 | 4.40 | RobotShop listing: rated 1 Nm, peak 2.9 Nm |
-| mjbots mj5208 330KV | 10:1 | n/a | 13.60 | n/a | 2.18 | 58.06 | seller page: peak 1.7 Nm, continuous not published |
-| ODrive D5065 270KV | 10:1 | 11.20 | 21.12 | 1.93 | 3.38 | 47.50 | calculated Kt*I: 0.031 Nm/A x 45 A cont / 85 A peak (ignores saturation) |
-| ODrive D6374 150KV | 10:1 | 22.05 | 39.68 | 3.80 | 6.35 | 26.39 | ODrive docs: ~2.756 Nm cont, ~4.96 Nm peak with S1 at 48 V |
-| ODrive M8325s 100KV | 10:1 | 26.56 | 53.12 | 4.58 | 8.50 | 17.59 | calculated Kt*I: 0.083 Nm/A x 40 A cont / 80 A peak (ignores saturation) |
+| CubeMars GL80 KV30 | 12:1 | 9.60 | 27.84 | 1.61 | 4.31 | 4.40 | RobotShop listing: rated 1 Nm, peak 2.9 Nm |
+| mjbots mj5208 330KV | 10:1 | n/a | 13.60 | n/a | 2.12 | 58.06 | seller page: peak 1.7 Nm, continuous not published |
+| ODrive D5065 270KV | 10:1 | 11.20 | 21.12 | 1.88 | 3.29 | 47.50 | calculated Kt*I: 0.031 Nm/A x 45 A cont / 85 A peak (ignores saturation) |
+| ODrive D6374 150KV | 10:1 | 22.05 | 39.68 | 3.71 | 6.18 | 26.39 | ODrive docs: ~2.756 Nm cont, ~4.96 Nm peak with S1 at 48 V |
+| ODrive M8325s 100KV | 10:1 | 26.56 | 53.12 | 4.47 | 8.28 | 17.59 | calculated Kt*I: 0.083 Nm/A x 40 A cont / 80 A peak (ignores saturation) |
 
 ### J3 wrist drive (at elbow)  (cont 1.54 Nm, peak 1.56 Nm, speed 4.00 rad/s at output)
 
@@ -74,48 +74,48 @@ the motor rotor's reflected inertia (rotor inertia × ratio² × acceleration). 
 
 ## HTD 5M belt check (driver pulley carries the full actuator output torque)
 
-### belt 1 (shoulder -> elbow): driver 20T (pitch Ø 31.8 mm), driven pitch Ø 63.7 mm, teeth in mesh 9.7, effective pull at peak 386 N
+### belt 1 (shoulder -> elbow): driver 30T (pitch Ø 47.7 mm), driven pitch Ø 95.5 mm, teeth in mesh 14.4, effective pull at peak 265 N
 
 | Width (mm) | Catalogue rating (Nm) | Rating / peak torque | Meets service factor? |
 |---|---|---|---|
-| 9 | 2.86 | 0.47 | no |
-| 15 | 5.54 | 0.90 | no |
-| 25 | 9.84 | 1.60 | yes |
+| 9 | 4.63 | 0.73 | no |
+| 15 | 8.73 | 1.38 | no |
+| 25 | 15.59 | 2.47 | yes |
 
-### belt 2 (elbow -> wrist): driver 20T (pitch Ø 31.8 mm), driven pitch Ø 63.7 mm, teeth in mesh 9.7, effective pull at peak 98 N
+### belt 2 (elbow -> wrist): driver 24T (pitch Ø 38.2 mm), driven pitch Ø 76.4 mm, teeth in mesh 11.5, effective pull at peak 81 N
 
 | Width (mm) | Catalogue rating (Nm) | Rating / peak torque | Meets service factor? |
 |---|---|---|---|
-| 9 | 2.86 | 1.84 | yes |
-| 15 | 5.54 | 3.56 | yes |
-| 25 | 9.84 | 6.32 | yes |
+| 9 | 3.34 | 2.15 | yes |
+| 15 | 6.38 | 4.10 | yes |
+| 25 | 11.36 | 7.30 | yes |
 
 ### Belt 1 options at the same elbow joint torque
 
-Narrowest HTD 5M width (9/15/25 mm) that meets the service factor for a peak elbow joint torque of 12.29 Nm. A bigger belt ratio lowers the torque the belt carries at the small pulley but grows the elbow pulley.
+Narrowest HTD 5M width (9/15/25 mm) that meets the service factor for a peak elbow joint torque of 12.63 Nm. A bigger belt ratio lowers the torque the belt carries at the small pulley but grows the elbow pulley.
 
 | Belt ratio | Driver teeth | Driver torque (Nm) | Elbow pulley pitch Ø (mm) | Narrowest width |
 |---|---|---|---|---|
-| 1.0 | 20 | 12.29 | 32 | over 25 mm |
-| 1.0 | 24 | 12.29 | 38 | over 25 mm |
-| 1.0 | 30 | 12.29 | 48 | over 25 mm |
-| 1.0 | 36 | 12.29 | 57 | 25 mm |
-| 1.5 | 20 | 8.20 | 48 | over 25 mm |
-| 1.5 | 24 | 8.20 | 57 | over 25 mm |
-| 1.5 | 30 | 8.20 | 72 | 25 mm |
-| 1.5 | 36 | 8.20 | 86 | 25 mm |
-| 2.0 | 20 | 6.15 | 64 | 25 mm |
-| 2.0 | 24 | 6.15 | 76 | 25 mm |
-| 2.0 | 30 | 6.15 | 95 | 25 mm |
-| 2.0 | 36 | 6.15 | 115 | 15 mm |
-| 2.5 | 20 | 4.92 | 80 | 25 mm |
-| 2.5 | 24 | 4.92 | 95 | 25 mm |
-| 2.5 | 30 | 4.92 | 119 | 15 mm |
-| 2.5 | 36 | 4.92 | 143 | 15 mm |
-| 3.0 | 20 | 4.10 | 95 | 25 mm |
-| 3.0 | 24 | 4.10 | 115 | 15 mm |
-| 3.0 | 30 | 4.10 | 143 | 15 mm |
-| 3.0 | 36 | 4.10 | 172 | 15 mm |
+| 1.0 | 20 | 12.63 | 32 | over 25 mm |
+| 1.0 | 24 | 12.63 | 38 | over 25 mm |
+| 1.0 | 30 | 12.63 | 48 | over 25 mm |
+| 1.0 | 36 | 12.63 | 57 | 25 mm |
+| 1.5 | 20 | 8.42 | 48 | over 25 mm |
+| 1.5 | 24 | 8.42 | 57 | over 25 mm |
+| 1.5 | 30 | 8.42 | 72 | 25 mm |
+| 1.5 | 36 | 8.42 | 86 | 25 mm |
+| 2.0 | 20 | 6.32 | 64 | 25 mm |
+| 2.0 | 24 | 6.32 | 76 | 25 mm |
+| 2.0 | 30 | 6.32 | 95 | 25 mm |
+| 2.0 | 36 | 6.32 | 115 | 15 mm |
+| 2.5 | 20 | 5.05 | 80 | 25 mm |
+| 2.5 | 24 | 5.05 | 95 | 25 mm |
+| 2.5 | 30 | 5.05 | 119 | 15 mm |
+| 2.5 | 36 | 5.05 | 143 | 15 mm |
+| 3.0 | 20 | 4.21 | 95 | 25 mm |
+| 3.0 | 24 | 4.21 | 115 | 15 mm |
+| 3.0 | 30 | 4.21 | 143 | 15 mm |
+| 3.0 | 36 | 4.21 | 172 | 15 mm |
 
 ## Sensitivity: continuous torque requirement (Nm) vs tool mass and contact force
 
@@ -123,26 +123,26 @@ Narrowest HTD 5M width (9/15/25 mm) that meets the service factor for a peak elb
 
 | Tool mass (kg) | Contact force (N) | J1 shoulder | J2 elbow drive | J3 wrist drive |
 |---|---|---|---|---|
-| 0.5 | 0 | 10.12 | 1.37 | 0.17 |
-| 0.5 | 10 | 16.32 | 3.17 | 0.77 |
-| 0.5 | 20 | 22.52 | 4.97 | 1.37 |
-| 0.5 | 30 | 28.72 | 6.77 | 1.97 |
-| 1.0 | 0 | 12.98 | 2.19 | 0.34 |
-| 1.0 | 10 | 19.18 | 3.99 | 0.94 |
-| 1.0 | 20 | 25.38 | 5.79 | 1.54 |
-| 1.0 | 30 | 31.58 | 7.59 | 2.14 |
-| 1.5 | 0 | 15.83 | 3.02 | 0.52 |
-| 1.5 | 10 | 22.03 | 4.82 | 1.12 |
-| 1.5 | 20 | 28.23 | 6.62 | 1.72 |
-| 1.5 | 30 | 34.43 | 8.42 | 2.32 |
-| 2.0 | 0 | 18.69 | 3.84 | 0.69 |
-| 2.0 | 10 | 24.89 | 5.64 | 1.29 |
-| 2.0 | 20 | 31.09 | 7.44 | 1.89 |
-| 2.0 | 30 | 37.29 | 9.24 | 2.49 |
+| 0.5 | 0 | 10.29 | 1.41 | 0.17 |
+| 0.5 | 10 | 16.60 | 3.26 | 0.77 |
+| 0.5 | 20 | 22.90 | 5.10 | 1.37 |
+| 0.5 | 30 | 29.21 | 6.95 | 1.97 |
+| 1.0 | 0 | 13.20 | 2.26 | 0.34 |
+| 1.0 | 10 | 19.51 | 4.10 | 0.94 |
+| 1.0 | 20 | 25.81 | 5.95 | 1.54 |
+| 1.0 | 30 | 32.12 | 7.79 | 2.14 |
+| 1.5 | 0 | 16.11 | 3.10 | 0.52 |
+| 1.5 | 10 | 22.42 | 4.94 | 1.12 |
+| 1.5 | 20 | 28.72 | 6.79 | 1.72 |
+| 1.5 | 30 | 35.03 | 8.63 | 2.32 |
+| 2.0 | 0 | 19.02 | 3.94 | 0.69 |
+| 2.0 | 10 | 25.32 | 5.79 | 1.29 |
+| 2.0 | 20 | 31.63 | 7.63 | 1.89 |
+| 2.0 | 30 | 37.93 | 9.48 | 2.49 |
 
 ## Rail drive
 
-- Moving mass (estimated): 8.2 kg
-- Force: 20.8 N continuous (friction + contact), 28.9 N peak (+ acceleration)
-- On a 20T HTD 5M pulley (r = 15.9 mm): 0.33 Nm continuous, 0.46 Nm peak, 150 rpm at top speed
+- Moving mass (estimated): 9.9 kg
+- Force: 21.0 N continuous (friction + contact), 30.8 N peak (+ acceleration)
+- On a 20T HTD 5M pulley (r = 15.9 mm): 0.33 Nm continuous, 0.49 Nm peak, 150 rpm at top speed
 

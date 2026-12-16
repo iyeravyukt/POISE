@@ -9,16 +9,16 @@ Load cases: 31,941 arm poses x 81 cases (tip force in 26 directions or none, rai
 
 ## Guide blocks
 
-- Worst block equivalent load: **215.9 N**
+- Worst block equivalent load: **218.4 N**
   at yaw -30 deg, link 1 15 deg, elbow 0 deg, wrist 0 deg; rail accel +1.0 m/s^2, tip force direction (-0.71, +0.00, -0.71)
-  (wrench at block centre: F = (-22.8, 0.0, -99.0) N, M = (-38.32, -18.91, 14.99) Nm)
-- Typical scanning load (arm straight out, 20 N straight down): **153.8 N** on the worst block
+  (wrench at block centre: F = (-22.8, 0.0, -99.0) N, M = (-38.73, -19.22, 15.19) Nm)
+- Typical scanning load (arm straight out, 20 N straight down): **155.5 N** on the worst block
 
 | Guide | C (N) | C0 (N) | Static SF C0/P | Meets SF target | Life, worst (km) | Life, typical (km) |
 |---|---:|---:|---:|---|---:|---:|
-| HIWIN HGH20CA (genuine) | 27,100 | 36,680 | 170 | yes | 2.93e+07 | 8.1e+07 |
-| Unbranded HGH20CA (kit) | 13,550 | 18,340 | 85 | yes | 3.66e+06 | 1.01e+07 |
-| HIWIN MGN15H | 6,370 | 9,110 | 42 | yes | 3.8e+05 | 1.05e+06 |
+| HIWIN HGH20CA (genuine) | 27,100 | 36,680 | 168 | yes | 2.83e+07 | 7.85e+07 |
+| Unbranded HGH20CA (kit) | 13,550 | 18,340 | 84 | yes | 3.54e+06 | 9.81e+06 |
+| HIWIN MGN15H | 6,370 | 9,110 | 42 | yes | 3.68e+05 | 1.02e+06 |
 
 Static SF target 3.0; life uses load factor fw = 1.5 and a 50 km rated life. Unbranded blocks are derated to 50% of the HIWIN rating (assumption).
 
@@ -28,9 +28,9 @@ Per anchor, worst over all load cases with the carriage at either end or the mid
 
 | Rail length (m) | Anchors | Tension (N) | Shear (N) | Design tension (N) | Design shear (N) |
 |---:|---:|---:|---:|---:|---:|
-| 0.6 | 8 | 103.7 | 53.6 | 207.3 | 107.2 |
-| 1.0 | 12 | 68.7 | 38.2 | 137.5 | 76.5 |
-| 1.5 | 16 | 51.4 | 30.6 | 102.8 | 61.3 |
+| 0.6 | 8 | 104.7 | 53.9 | 209.3 | 107.8 |
+| 1.0 | 12 | 69.4 | 38.4 | 138.8 | 76.8 |
+| 1.5 | 16 | 51.9 | 30.8 | 103.8 | 61.5 |
 
 | Anchor | Ultimate (N) | Working tension (N) | Basis |
 |---|---:|---:|---|

@@ -13,7 +13,7 @@
     "bore_radius": 15.0,
     "pin_radius_mod": 0.02,
     "pin_circle_mod": 0.0,
-    "output_torque_nm": 28.6,
+    "output_torque_nm": 29.1,
     "load_share": null,
     "efficiency": 0.8,
     "input_rpm": 215.0,
@@ -46,21 +46,21 @@
     "net_area_mm2": 2995.472669502559
   },
   "loads": {
-    "output_torque_nm": 28.6,
-    "disc_torque_nm": 14.3,
-    "input_torque_nm": 2.3833333333333333,
-    "ring_pin_force_max_n": 170.43704859249883,
+    "output_torque_nm": 29.1,
+    "disc_torque_nm": 14.55,
+    "input_torque_nm": 2.4250000000000003,
+    "ring_pin_force_max_n": 173.41671727418586,
     "ring_pins_loaded_min": 7,
     "ring_pins_loaded_max": 8,
-    "output_pin_force_max_n": 297.9166666666667,
-    "eccentric_bearing_force_max_n": 914.4470741758631,
-    "eccentric_bearing_force_mean_n": 897.848969770769,
-    "contact_stress_max_mpa": 342.7195169311735,
+    "output_pin_force_max_n": 303.125,
+    "eccentric_bearing_force_max_n": 930.4339111369798,
+    "eccentric_bearing_force_mean_n": 913.5456300814468,
+    "contact_stress_max_mpa": 345.70233659145913,
     "effective_modulus_mpa": 58796.9914145322,
     "closed_form": {
-      "ring_pin_max_n": 170.23809523809527,
-      "output_pin_max_n": 297.9166666666667,
-      "output_pin_sum_n": 758.6385620713678
+      "ring_pin_max_n": 173.21428571428575,
+      "output_pin_max_n": 303.125,
+      "output_pin_sum_n": 771.9014739956924
     },
     "disc_mass_kg": 0.0841731368221315
   },
@@ -128,7 +128,7 @@
     {
       "name": "Hertz contact stress",
       "status": "PASS",
-      "value": "343 MPa vs allowable 800 MPa",
+      "value": "346 MPa vs allowable 800 MPa",
       "detail": "Comfortably under the allowable in the ideal model."
     },
     {

@@ -5,7 +5,8 @@ missing value should fail loudly rather than fall back to a made-up number.
 
 World frame
 -----------
-* origin on the rail axis at the rail's zero (home) position
+* origin at the centre of the four rail blocks, on their top (mounting) face,
+  at the rail's zero (home) position (the frame analysis/rail/poise_rail.py uses)
 * x along the rail
 * y horizontal, pointing out of the wall
 * z up
@@ -57,8 +58,8 @@ class ArmGeometry:
     tool: float  # J3 axis to tool tip (wrist + load cell + holder + tool)
     shoulder_height: float = 0.0  # J1 axis above the turret base, along z
     shoulder_offset: float = 0.0  # J1 axis forward of the turret axis
-    turret_offset_y: float = 0.0  # turret axis distance from the rail axis, along y
-    turret_offset_z: float = 0.0  # turret base height relative to the rail axis
+    turret_offset_y: float = 0.0  # turret axis distance out from the frame origin, along y
+    turret_offset_z: float = 0.0  # turret base height relative to the frame origin
     limits: dict[str, JointLimits] = field(default_factory=dict)
 
     def __post_init__(self) -> None:

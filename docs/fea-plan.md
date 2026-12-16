@@ -18,7 +18,7 @@ So the FEA answers the questions the tool **cannot**:
 1. **Bulk stress** in the disc body: lobe roots, the thin wall between the output holes and the lobe valleys
    (6.7 mm), the ligaments between output holes (10.6 mm), and the wall between output holes and the bearing
    bore (5.1 mm). Is the peak von Mises stress well below yield, and below fatigue strength?
-2. **Output hole edge stress**, where a 5 mm pin pushes into a 7.8 mm hole with up to 576 N
+2. **Output hole edge stress**, where a 5 mm pin pushes into a 7.8 mm hole with up to 586 N
    (pessimistic case). The tool does not model this contact.
 3. **Disc deflection**, to estimate how much the disc itself adds to the joint's torsional compliance. That is
    a prediction to compare against the test-stand stiffness measurement later.
@@ -40,21 +40,21 @@ python studies/fea_loads.py examples/j1_shoulder_15to1_revb.toml --load-share 1.
 ```
 
 Committed outputs are in [`tools/cycloid/studies/out/`](../tools/cycloid/studies/out/). For LC2
-(28.6 N·m on one disc, crank angle 13.9°) the script gives (calculated):
+(29.1 N·m on one disc, crank angle 13.9°) the script gives (calculated):
 
 | Item | Count loaded | Force range | Direction |
 |---|---|---|---|
-| Ring pins 1-8 | 8 | 53 to 341 N | different for each pin; see CSV `angle_deg` |
-| Output pins 1-4 | 4 | 152 to 576 N | all at −165.2° |
-| Eccentric bearing on bore | 1 | 1818 N | 63.3° |
+| Ring pins 1-8 | 8 | 54 to 347 N | different for each pin; see CSV `angle_deg` |
+| Output pins 1-4 | 4 | 155 to 586 N | all at −165.2° |
+| Eccentric bearing on bore | 1 | 1850 N | 63.3° |
 
-LC1 (ideal, 14.3 N·m) is exactly half of every force. Since the model is linear, LC1 results are half of
+LC1 (ideal, 14.55 N·m) is exactly half of every force. Since the model is linear, LC1 results are half of
 LC2's; solve LC2 and halve, or solve both as a check that the study really is linear.
 
 | Load case | Disc torque | Use |
 |---|---|---|
-| LC1 ideal | 14.3 N·m | Expected peak |
-| LC2 pessimistic | 28.6 N·m | Design case: report safety factors here |
+| LC1 ideal | 14.55 N·m | Expected peak |
+| LC2 pessimistic | 29.1 N·m | Design case: report safety factors here |
 | LC3 (optional) | LC2 at the crank angle of peak output pin force | Run `fea_loads.py --alpha-deg <angle>` with the angle that maximises `output_pin_force` |
 
 ## 3. Model setup in Fusion
@@ -148,12 +148,12 @@ To compare FEA with the analytic contact stress at one pin:
 2. Contact type **Separation** between pin and disc (not Bonded).
 3. Local mesh of ~0.01 mm in a 0.5 mm zone around the contact (the contact half-width is about 0.05 mm).
 4. Push the pin with its LC2 force; fix the slice's cut faces.
-5. Compare peak contact pressure with the tool's p0 (485 MPa for 7075, LC2). Agreement within ~10-15 % is
+5. Compare peak contact pressure with the tool's p0 (489 MPa for 7075, LC2). Agreement within ~10-15 % is
    good for this kind of model; a big gap means a setup problem, not a new design value.
 
 ## 8. Later FEA (not in this plan)
 
-- Housing: ring pin bores in a 7075 housing carrying up to 341 N per pin (LC2).
+- Housing: ring pin bores in a 7075 housing carrying up to 347 N per pin (LC2).
 - Output carrier and output pins in bending.
 - Input shaft and eccentric under the bearing couple.
 - Link and bracket stiffness for the arm itself.

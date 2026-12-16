@@ -6,6 +6,7 @@ import os
 import sys
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -123,3 +124,15 @@ def test_run_coarse_grid_is_sane():
         assert g["fs_static"] > 1.0
     assert res["anchors"][0]["tension_n"] > 0
     assert res["lengths"][1]["travel"] > 0.5
+
+
+def test_model_rail_travel_matches_this_script():
+    """model/poise_arm.toml's rail limit is the travel this script gives for 1.0 m rails."""
+    p = params()
+    assert pr._G.limits["rail"].upper == pytest.approx(pr.travel(p, 1.0), abs=1e-9)
+
+
+def test_carriage_masses_cover_the_model_carriage():
+    p = params()
+    _, _, m_car = pr.moving_mass(p)
+    assert m_car == pytest.approx(pr._MODEL.total_mass(("carriage",)))
