@@ -13,6 +13,7 @@ Design notes and project records.
 - [`rail-and-carriage.md`](rail-and-carriage.md): wall rail, carriage and J0 shelf, guide and anchor loads, limit switches and homing
 - [`cycloidal-design.md`](cycloidal-design.md): cycloidal disc math, checks and load model, with sources
 - [`fusion-cycloid-import.md`](fusion-cycloid-import.md): getting generated discs into Fusion
+- [`cad-plan.md`](cad-plan.md): winter break Fusion CAD plan: day-by-day build order, project structure, naming, parameter loading, exports and checkpoints
 - [`disc-material-trade-study.md`](disc-material-trade-study.md): cycloidal disc material and Rev B geometry choice
 - [`fea-plan.md`](fea-plan.md): how to run the disc static stress FEA in Fusion (plan; results go here once run)
 - [`force-control-design.md`](force-control-design.md): simulated force control for the ultrasound sweep (assumed parameters, not measured)

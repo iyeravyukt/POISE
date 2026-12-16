@@ -15,4 +15,4 @@ python cad/j1-test-stand/stand_calcs.py   # from the repo root, after editing pa
 ```
 
 All numbers are calculated estimates, not measurements. When the Fusion model exists, export STEP files to
-`cad/step/` with the `j1-shoulder_<part>_v<rev>` naming in [`cad/README.md`](../README.md).
+`cad/step/` with the `act15_<part>_v<rev>` (actuator) and `stand_<part>_v<rev>` naming in [`cad/README.md`](../README.md).
