@@ -39,6 +39,9 @@ jobs:
       - name: Torque sizing checks
         working-directory: .
         run: pytest -q analysis/sizing
+      - name: Belt drive checks
+        working-directory: .
+        run: pytest -q analysis/belts
 
   cycloid:
     name: Cycloid design tool (tools/cycloid/)

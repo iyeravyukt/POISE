@@ -30,13 +30,13 @@ Totals count `recommended` rows only. The test stand is the J1 shoulder actuator
 | Power (PSU, contactor, precharge, fuses, wire) | 345 | 345 |
 | Safety (e-stop, reset, enclosure) | 75 | 75 |
 | Gearbox bearings and pins | 81 | 206 |
-| Belt drive | 150 | 284 |
+| Belt drive | 188 | 398 |
 | Rail | 0 | 179 |
 | Structure and fasteners | 120 | 120 |
 | Test equipment | 55 | 55 |
-| **Total** | **≈ $1,384** | **≈ $2,880** |
+| **Total** | **≈ $1,422** | **≈ $2,993** |
 
-About $466 of the test stand total and $624 of the full arm total are estimates, not quoted prices.
+About $466 of the test stand total and $618 of the full arm total are estimates, not quoted prices.
 
 The test stand costs more than the earlier $250 to $400 guess because it buys the **shared electronics once**: power supply, e-stop chain, precharge board and USB-to-CAN adapter (about $500 together). The arm reuses all of it. Without those, one joint is roughly $400 to $500.
 
@@ -75,8 +75,8 @@ Cheap and good enough to get the force loop working. The NAU7802 runs much faste
 ### Rail: HGR20 rails + closed-loop NEMA 23 stepper
 The rail only needs position control, not force control, so a closed-loop stepper (built-in encoder, $64 kit) is cheaper and simpler than a fifth BLDC. It runs off the same 24 V bus. Two limit switches home it; two more overtravel switches sit in the e-stop loop.
 
-### Belts: from torque sizing
-Belt 1 (shoulder to elbow) is **HTD 5M 25 mm wide**, 20T to 40T: a 15 mm belt fails the rating check at the calculated 6.15 Nm peak. Belt 2 (elbow to wrist) is **9 mm wide**, 20T to 40T. Lengths come from the link lengths in CAD. If the contact-force target drops to 10 N, belt 1 may fit at 15 mm (re-run the sizing script).
+### Belts: from the belt drive design
+See [`belt-drives.md`](belt-drives.md). Belt 1 (shoulder to elbow) is a **Gates 1000-5M-25** (HTD 5M, 25 mm) on **30T → 60T** pulleys; belt 2 (elbow to wrist) is a **Gates 800-5M-09** on **24T → 48T**. Both are 2:1, the ratio the torque sizing used. The small pulleys grew from 20T so a bearing pair fits inside them, and the stock belt lengths set L1 = 386 mm and L2 = 309 mm. Pulleys are Optibelt HTD 5M from RS UK (the only place all four turned up in HTD 5M); their USD prices are estimates until shipping is quoted.
 
 ### Bearings and pins: placeholders
 Sizes in the CSV (61808 output pair, 6804 support bearings, 4 mm pins) match the concept but **must be re-checked against CAD**. The J0 turret bearing must carry about 16.7 Nm overturning moment (calculated); a crossed roller bearing is the likely pick. The 15:1 gearbox has 16 ring pins; the 10:1 wrist gearbox has 11.
@@ -86,6 +86,6 @@ Sizes in the CSV (61808 output pair, 6804 support bearings, 4 mm pins) match the
 - [ ] Check M8325s stock before the January order (fallback: D6374 at 18:1)
 - [ ] Confirm the GL80 torque constant with CubeMars's datasheet
 - [ ] Final bearing and pin sizes from CAD, including the J0 overturning bearing
-- [ ] Belt lengths from link lengths
+- [x] Belt lengths and pulleys ([`belt-drives.md`](belt-drives.md)); link lengths now follow the stock belts
 - [ ] Confirm PSU size after torque sizing (see [electronics-architecture.md](electronics-architecture.md))
 - [ ] Decide load cell range once the target contact force is set

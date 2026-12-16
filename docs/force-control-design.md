@@ -84,7 +84,7 @@ Every value below is an assumption. Replace each one as CAD or test data comes i
 | Gearbox torsional stiffness | 3000, 3000, 1500 N·m/rad | Guess: about 1/10 of a commercial unit this size | Test stand (torque vs. twist) |
 | Gearbox backlash | 5, 5, 8 arcmin | Guess | Test stand (`analyze_backlash.m`) |
 | Belt EA | 8 kN per mm of width | Guess for glass-cord HTD rubber belt | Test stand (belt stretch vs. load) |
-| Belt widths, spans | 25 mm / 0.38 m, 9 mm / 0.30 m | Torque sizing | CAD |
+| Belt widths, spans | 25 mm / 0.38 m, 9 mm / 0.30 m | Torque sizing (the belt drive design now gives 0.386 / 0.308 m spans and 60T / 48T driven pulleys: about 2.2x the elbow belt stiffness at the same EA, see [belt-drives.md](belt-drives.md) section 5) | CAD |
 | Joint stiffness that results | 3000, 979, 450 N·m/rad | Calculated from the rows above | |
 | Joint friction | 0.4, 0.4, 0.2 N·m Coulomb | Guess | Test stand (current at slow constant speed) |
 | Torque limits | 40, 40, 12 N·m | Torque sizing peak margins | Motor and driver limits |
