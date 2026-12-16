@@ -129,6 +129,8 @@ Confirm with CubeMars's datasheet before sizing its driver current.
 
 ## 5. HTD 5M belt check
 
+> **Superseded in detail by [belt-drives.md](belt-drives.md):** the small pulleys are now 30T (belt 1) and 24T (belt 2) so bearings fit inside them, still 2:1, with real part numbers, tensions, bearing loads and stiffness.
+
 The gearbox sits before the pulley, so the **driver pulley carries the full actuator output torque**. The rating is the
 ContiTech CONTI SYNCHROBELT HTD 5M power table at 100 rpm, converted to torque, with a 1.5 service factor. About 9.7
 teeth are in mesh on the 20T driver, so no teeth-in-mesh derating applies (6 or more teeth).
