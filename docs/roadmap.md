@@ -19,7 +19,7 @@ Torque sizing comes first: motors, gear ratios, belts and structure all depend o
 7. CAD: cycloidal gearbox v1 for J1 (the first test joint)
 8. FEA: cycloidal disc stress and deflection ([plan](fea-plan.md))
 9. CAD: single-joint test stand (input lock, lever arm, load cell). Plan: [test-stand-design.md](test-stand-design.md)
-10. CAD: full arm and rail assembly
+10. CAD: full arm and rail assembly. Day-by-day plan for items 7, 9 and 10: [cad-plan.md](cad-plan.md)
 11. Wiring and e-stop diagram
 12. BOM v1 with costs and lead times
 

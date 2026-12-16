@@ -3,6 +3,7 @@
 Newest entries first. Put photos in `media/` and link them here.
 
 ## 2026-12-16
+- Wrote the winter break CAD plan (docs/cad-plan.md) and a Fusion script to load the parameter CSVs (not yet run in Fusion).
 - Planned the J1 test stand: actuator stack-up, bearing picks, housing parts, fixture and test procedures (docs/test-stand-design.md). Plans only, nothing built.
 
 ## 2026-12-15

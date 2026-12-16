@@ -53,6 +53,12 @@ jobs:
           ruff format --check analysis/rail
           pytest -q analysis/rail
           python analysis/rail/poise_rail.py --no-plots --out /tmp/rail
+      - name: Fusion parameter tables and loader (cad/)
+        working-directory: .
+        run: |
+          ruff check cad/fusion
+          ruff format --check cad/fusion
+          pytest -q cad/fusion
 
   cycloid:
     name: Cycloid design tool (tools/cycloid/)
