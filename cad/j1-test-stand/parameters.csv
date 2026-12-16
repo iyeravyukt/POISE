@@ -17,12 +17,12 @@ gap_lock,mm,1.5,Lock ring to bulkhead gap
 bulk_t,mm,8,Motor-side bulkhead (holds ring pins)
 shaft_d,mm,12,Input shaft diameter through the cams and support bearing
 cam_d,mm,17,Eccentric cam OD = 61903 bore
-ecc,mm,1.2,Eccentricity (tools/cycloid j1_shoulder_15to1)
+ecc,mm,1.4,Eccentricity (tools/cycloid j1_shoulder_15to1_revb)
 ring_pcd,mm,80,Ring pin circle diameter (2 x pin_circle_radius)
-ring_pin_d,mm,6,Ring pin diameter
+ring_pin_d,mm,8,Ring pin diameter (Rev B)
 ring_pin_n,,16,Ring pins (15:1)
-disc_t,mm,8,Disc thickness
-disc_od,mm,76.36,Disc outer diameter (tool report)
+disc_t,mm,10,Disc thickness (Rev B)
+disc_od,mm,74.76,Disc outer diameter (Rev B tool report)
 disc_bore,mm,30,Disc bore = 61903 OD
 disc_gap,mm,1,Spacer between discs
 out_pcd,mm,48,Output pin circle diameter
