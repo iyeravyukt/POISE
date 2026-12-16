@@ -214,8 +214,8 @@ into Modify → Change Parameters, or use a parameter-import add-in (check its c
 | Belt 1 joint pulley | Optibelt **605M25**, 60T, aluminium, pilot bore | [RS 236-5743](https://uk.rs-online.com/web/p/belt-pulleys/2365743) | £37.05 | No flange listed: put the flange on the small pulley (which has one) or add a flange plate |
 | Belt 2 small pulley | Optibelt **245M9**, 24T, steel, flanged | [RS 236-5529](https://uk.rs-online.com/web/p/belt-pulleys/2365529) | £5.57 | Bore out for bearings |
 | Belt 2 joint pulley | Optibelt **485M9**, 48T, aluminium | [RS 236-5726](https://uk.rs-online.com/web/p/belt-pulleys/2365726) | £17.05 | |
-| Belt 1 pulley bearings | SKF **61804-2RS1** (6804-2RS), ×2 | [RS](https://uk.rs-online.com/web/p/ball-bearings/2850582) | £19.63 each | C 4.03 kN, C0 2.32 kN. BOM row BLT-8 (generic, estimate) |
-| Belt 2 pulley bearings | SKF **61803-2RS1** (6803-2RS), ×2 | [RS](https://uk.rs-online.com/web/p/ball-bearings/2850560) | £17.44 each | C 2.03 kN, C0 1.27 kN. BOM row BLT-9 |
+| Belt 1 pulley bearings | SKF **61804-2RS1** (6804-2RS), ×2 | [RS](https://uk.rs-online.com/web/p/ball-bearings/2850582) | £19.63 each | C 4.03 kN, C0 2.32 kN. Generic 6804-2RS 10-packs are already in the BOM (BRG-8) |
+| Belt 2 pulley bearings | SKF **61803-2RS1** (6803-2RS), ×2 | [RS](https://uk.rs-online.com/web/p/ball-bearings/2850560) | £17.44 each | C 2.03 kN, C0 1.27 kN |
 | Idlers | 6001-2RS ×2 (belt 1), 6000-2RS ×1 (belt 2), machined sleeves | any | not priced | Loads are under 100 N |
 
 **Watch out for profile mix-ups at RS.** Several Optibelt aluminium 25 mm pulleys there are **T5 or AT5**, not HTD
