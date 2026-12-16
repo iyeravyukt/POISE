@@ -34,11 +34,18 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q
+      - name: URDF is up to date and matches the kinematics (model/)
+        run: python -m poise.urdf check
+      - name: Workspace study still runs (no plots)
+        run: python studies/workspace_reach.py --no-plots --out /tmp/ws
       - name: Force-control study still runs (quick, no plots)
         run: python studies/force_control_study.py --quick --no-plots --out /tmp/fc
       - name: Torque sizing checks
         working-directory: .
         run: pytest -q analysis/sizing
+      - name: Belt drive checks
+        working-directory: .
+        run: pytest -q analysis/belts
       - name: Rail sizing checks
         working-directory: .
         run: |

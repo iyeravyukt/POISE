@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>POISE arm viewer (placeholder model)</title>
+  <link rel="stylesheet" href="viewer.css">
+  <!-- Pinned versions. three r170 + urdf-loader 0.13.1 (urdf-loader needs three >= 0.152). -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "urdf-loader": "https://cdn.jsdelivr.net/npm/urdf-loader@0.13.1/src/URDFLoader.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!--
+    The whole viewer lives in #poise-viewer. To embed it in another page, copy
+    model/viewer/ and model/urdf/ side by side, include the importmap above,
+    viewer.css and viewer.js, and add this element. data-urdf is resolved
+    relative to the page; ?urdf=... in the page URL overrides it.
+  -->
+  <div id="poise-viewer" class="poise-viewer" data-urdf="../urdf/poise.urdf">
+    <div class="pv-canvas"></div>
+    <aside class="pv-panel">
+      <header>
+        <h1>POISE</h1>
+        <p class="pv-sub">Rail + 4-joint arm, joint-space viewer</p>
+        <p class="pv-badge">Placeholder geometry. Dimensions and masses are estimates, not CAD.</p>
+      </header>
+      <div class="pv-sliders"></div>
+      <div class="pv-buttons">
+        <button type="button" data-action="home">Zero</button>
+        <button type="button" data-action="probe">Probe down</button>
+        <button type="button" data-action="demo" aria-pressed="false">Sweep</button>
+      </div>
+      <dl class="pv-readout">
+        <dt>Tool tip x</dt><dd data-out="x">–</dd>
+        <dt>Tool tip y</dt><dd data-out="y">–</dd>
+        <dt>Tool tip z</dt><dd data-out="z">–</dd>
+        <dt>Tool pitch</dt><dd data-out="pitch">–</dd>
+      </dl>
+      <p class="pv-note">World frame: x along the rail, y out of the wall, z up, origin at rail home. Joint angles are true joint angles (output encoders).</p>
+      <p class="pv-status" role="status"></p>
+    </aside>
+  </div>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>
