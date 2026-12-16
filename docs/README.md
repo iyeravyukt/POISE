@@ -10,4 +10,5 @@ Design notes and project records.
 - [`torque-sizing.md`](torque-sizing.md): joint torques, motor and belt selection
 - [`cycloidal-design.md`](cycloidal-design.md): cycloidal disc math, checks and load model, with sources
 - [`fusion-cycloid-import.md`](fusion-cycloid-import.md): getting generated discs into Fusion
+- [`test-stand-design.md`](test-stand-design.md): J1 actuator stack-up, bearings, housing, test fixture, test procedures and pre-build checklist
 - Future: FEA summary
