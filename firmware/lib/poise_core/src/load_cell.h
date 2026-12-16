@@ -1,9 +1,9 @@
 // Single-axis tip load cell: raw ADC counts -> force in newtons.
 //
-// The amplifier (for example an HX711-style 24-bit ADC) and the load cell are
-// not chosen yet. The scale factor must come from a calibration with known
-// masses; until calibrate() is called, isCalibrated() is false and force()
-// returns NAN so nothing downstream can act on an uncalibrated reading.
+// Counts come from the NAU7802 driver (nau7802.h). The scale factor must
+// come from a calibration with known masses; until calibrate() is called,
+// isCalibrated() is false and force() returns NAN so nothing downstream can
+// act on an uncalibrated reading.
 #pragma once
 
 #include <stdint.h>
@@ -30,6 +30,7 @@ class LoadCell {
 
   float filteredRaw() const { return filtered_; }
   bool isCalibrated() const { return calibrated_; }
+  float scale() const { return scale_; }  // newtons per count
   float force() const;  // newtons, NAN until calibrated
 
  private:

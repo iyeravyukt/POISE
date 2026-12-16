@@ -22,7 +22,7 @@ sources are in [`docs/cycloidal-design.md`](../../docs/cycloidal-design.md); Fus
 ```bash
 cd tools/cycloid
 python -m pip install -e ".[test]"     # numpy, scipy, matplotlib, ezdxf, pytest
-python -m pytest                      # 34 tests, a few seconds
+python -m pytest                      # 36 tests, a few seconds
 ```
 
 Python 3.11 or newer.
@@ -50,10 +50,21 @@ listed in [`cycloid/params.py`](cycloid/params.py) with its meaning and units (m
 | Example | What it is |
 |---|---|
 | [`examples/j1_shoulder_15to1.toml`](examples/j1_shoulder_15to1.toml) | Candidate 15:1 stage for J0, J1 and the J2 drive, loaded with the J1 peak torque from the torque sizing (28.6 N·m, estimate) |
+| [`examples/j1_shoulder_15to1_revb.toml`](examples/j1_shoulder_15to1_revb.toml) | Rev B of the 15:1 stage: 8 mm pins, 10 mm discs, e = 1.4 mm, 7075-T6 graded against an 800 MPa static limit. Proposed in the disc material trade study |
 | [`examples/j3_wrist_10to1.toml`](examples/j3_wrist_10to1.toml) | Candidate 10:1 stage for the J3 wrist drive (1.6 N·m peak, estimate) |
 
 The geometry in both is a first guess, chosen to pass every check. It still needs real part choices (pin
 and bearing sizes you can buy) and FEA before it is a design.
+
+## Studies
+
+Scripts in [`studies/`](studies/) use the tool's model for one-off questions; their outputs are committed in
+`studies/out/`.
+
+| Script | What |
+|---|---|
+| [`disc_material_study.py`](studies/disc_material_study.py) | Contact stress for each disc material and geometry tweak, ideal and pessimistic load sharing. Feeds [`docs/disc-material-trade-study.md`](../../docs/disc-material-trade-study.md) |
+| [`fea_loads.py`](studies/fea_loads.py) | Every force on one disc at the worst crank angle, in the disc frame, for Fusion FEA. See [`docs/fea-plan.md`](../../docs/fea-plan.md) |
 
 ## Outputs
 

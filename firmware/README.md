@@ -4,35 +4,48 @@ C++ firmware for the POISE microcontroller, built with [PlatformIO](https://plat
 
 ## Status
 
-Skeleton only. The microcontroller, motor drivers, encoders and load cell amplifier are not chosen yet. **Teensy 4.1** is the build target, matching the proposed electronics architecture (Teensy as CAN-FD master for the joint drivers). Change `[env:teensy41]` in `platformio.ini` if that changes.
+Drivers written for the proposed electronics ([`docs/electronics-architecture.md`](../docs/electronics-architecture.md)): **Teensy 4.1** as CAN-FD master for **mjbots moteus** joint drivers, **MA600** output encoders read by the moteus, a **NAU7802** load cell ADC, and e-stop/contactor status inputs.
+
+**Not yet tested on hardware.** The drivers are unit tested on a computer against fake buses, and the moteus frames match the example frames in the mjbots docs byte for byte. Bring the first joint up with [`docs/firmware-bringup.md`](../docs/firmware-bringup.md) before trusting any of it.
 
 ## Layout
 
 ```
-platformio.ini         build targets: teensy41 (provisional) and native (host tests)
-include/config.h       board-level constants (baud, watchdog timeout, TBD pins)
-src/main.cpp           Arduino entry point: serial protocol, watchdog, faults
-lib/poise_core/src/    hardware-independent logic, unit tested on the host
-  encoder.*            absolute encoder counts -> angle, multi-turn unwrapping
-  load_cell.*          tare, one-point calibration, low-pass filter (NaN until calibrated)
-  motor.*              MotorDriver interface + MotorChannel (enable, saturation, slew limit)
-  pid.*                PID with anti-windup and derivative on measurement
-  safety.h             comms watchdog, soft joint limits, latching fault flags
-  protocol.*           line-based ASCII command parser
-  joint.h              joint ids shared with software/
-test/test_core/        Unity tests for poise_core
+platformio.ini           targets: teensy41 (main), shoulder_bringup, native (host tests)
+include/config.h         pins, CAN ids, torque caps, limits (bring-up values)
+src/main.cpp             main firmware: serial protocol, control loop, safety
+src/bringup/             shoulder_bringup.cpp: interactive one-joint test tool
+src/hw/                  Teensy-only glue: CAN3 via FlexCAN_T4, Wire, SPI, time
+moteus/j1_shoulder.cfg   moteus settings for the shoulder stand (moteus_tool --restore-config)
+lib/poise_core/src/      hardware-independent logic, unit tested on the host
+  can_fd.h, hal.h        bus interfaces the drivers use (CAN-FD, I2C, SPI, time)
+  moteus_protocol.*      moteus CAN-FD register protocol: encode commands, decode replies
+  moteus_servo.*         one moteus: stop / position / torque commands, decoded state
+  nau7802.*              NAU7802 load cell ADC driver
+  ma600.*                MA600 direct SPI reader (only if the Teensy reads one itself)
+  estop.*                debounced e-stop and contactor status
+  encoder.*              absolute encoder counts -> angle, multi-turn unwrapping
+  load_cell.*            tare, one-point calibration, low-pass filter (NaN until calibrated)
+  motor.*                MotorDriver interface + MotorChannel (enable, saturation, slew limit)
+  pid.*                  PID with anti-windup and derivative on measurement
+  safety.h               comms watchdog, soft joint limits, latching fault flags
+  protocol.*             line-based ASCII command parser
+  joint.h                joint ids shared with software/, moteus rev <-> joint rad
+test/test_core/          Unity tests for the core logic
+test/test_drivers/       Unity tests for the drivers, against fake buses and mjbots' example frames
 ```
 
-Hardware glue is marked `TODO(hw)` in `src/main.cpp`. A driver backend implements `MotorDriver`; everything above it stays the same.
+Joint ids: 0 rail, 1 turret (J0), 2 shoulder (J1), 3 elbow (J2), 4 wrist (J3). Each moteus' CAN id equals its joint id. The rail stepper is not in the firmware yet.
 
 ## Build and test
 
 ```bash
 pip install platformio
 cd firmware
-pio run                 # build for the target board
-pio test -e native      # run the unit tests on your computer
-pio run -t upload       # flash (once the board exists)
+pio test -e native                      # run the unit tests on your computer
+pio run                                 # build the main firmware
+pio run -e shoulder_bringup -t upload   # flash the one-joint bring-up tool
+pio run -e teensy41 -t upload           # flash the main firmware
 ```
 
 ## Serial protocol
@@ -42,13 +55,29 @@ One command per line at 115200 baud:
 | Command | Meaning | Reply |
 |---|---|---|
 | `PING` | link check | `PONG` |
-| `STATUS` | enable state and fault bits | `STATUS en=<0/1> faults=0x<hex>` |
-| `EN 1` / `EN 0` | enable / disable motors (`EN 0` also clears faults) | `OK` or `ERR ...` |
-| `CMD <joint> <value>` | normalised command in [-1, 1]; joint 0 rail, 1 turret, 2 shoulder, 3 elbow, 4 wrist | `OK` or `ERR ...` |
+| `STATUS` | enable state, motor power, load cell found, fault bits | `STATUS en=<0/1> pwr=<0/1> lc=<0/1> faults=0x<hex>` |
+| `STATE` | every present joint and the tip force | `STATE t=<ms> en=<0/1> faults=0x<hex> f=<N> j<id>=<rad>,<rad/s>,<Nm>,<moteus mode>,<moteus fault> ...` |
+| `EN 1` / `EN 0` | enable / disable motors (`EN 0` also clears faults) | `OK` or `ERR <reason>` |
+| `CMD <joint> <value>` | torque command in [-1, 1] as a fraction of that joint's cap in `config.h` | `OK` or `ERR ...` |
+| `POS <joint> <rad>` | hold a joint position with the moteus position loop (slow, velocity-limited) | `OK` or `ERR ...` |
 | `TARE` | zero the load cell | `OK` |
+| `CAL <newtons>` | calibrate the load cell with a known force applied (after `TARE`) | `OK scale_n_per_count=<value>` |
 
-If no line arrives for 200 ms while enabled, the firmware disables the motors and latches a watchdog fault.
+`EN 1` is refused while a fault is latched, motor power is off, a present joint is not replying or is outside its soft limits.
+
+While enabled the firmware stops every joint and latches a fault bit if:
+
+| Bit | Fault |
+|---|---|
+| 0x01 | no line from the laptop for 200 ms (watchdog) |
+| 0x08 | tip force above `kMaxForceN` |
+| 0x20 | a moteus reported a fault |
+| 0x40 | e-stop pressed or contactor open |
+| 0x80 | a moteus stopped replying for 50 ms |
+| 0x100 | load cell dead (only if `kRequireLoadCell`) |
+
+Each moteus also gets a 0.1 s watchdog with every command, so it stops on its own if the Teensy hangs.
 
 ## Safety
 
-A hardware emergency stop cuts motor power independently of this firmware. Firmware limits are a second layer, never the only one.
+A hardware emergency stop cuts motor power independently of this firmware. Firmware limits are a second layer, never the only one. The e-stop status inputs only tell the firmware what happened; see [`docs/firmware-bringup.md`](../docs/firmware-bringup.md#wiring).

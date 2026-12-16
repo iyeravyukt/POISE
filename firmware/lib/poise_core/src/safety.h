@@ -45,7 +45,10 @@ enum Fault : uint16_t {
   kFaultRailLimitHigh = 1u << 2,
   kFaultOverForce = 1u << 3,
   kFaultEncoder = 1u << 4,
-  kFaultDriver = 1u << 5,
+  kFaultDriver = 1u << 5,     // a moteus reported mode 1 (fault)
+  kFaultEStop = 1u << 6,      // e-stop pressed or K1 contactor open
+  kFaultCanTimeout = 1u << 7, // a moteus stopped replying
+  kFaultLoadCell = 1u << 8,   // load cell missing, stale or uncalibrated while needed
 };
 
 class FaultLatch {

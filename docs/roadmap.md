@@ -17,7 +17,7 @@ Torque sizing comes first: motors, gear ratios, belts and structure all depend o
 5. Size J2/J3 belts and pulleys for full joint torque (HTD 5M, width, ratio)
 6. Confirm microcontroller, motor drivers, encoders and load cell amplifier (proposed in the electronics architecture)
 7. CAD: cycloidal gearbox v1 for J1 (the first test joint)
-8. FEA: cycloidal disc stress and deflection
+8. FEA: cycloidal disc stress and deflection ([plan](fea-plan.md))
 9. CAD: single-joint test stand (input lock, lever arm, load cell). Plan: [test-stand-design.md](test-stand-design.md)
 10. CAD: full arm and rail assembly
 11. Wiring and e-stop diagram
@@ -73,7 +73,7 @@ Milestone: **M4 Force control demo**
 - `analysis/sizing/`: first-pass joint torque, motor and belt sizing ([torque-sizing.md](torque-sizing.md))
 - `docs/`: draft BOM and electronics architecture
 - `software/`: forward/inverse kinematics, belt coupling and statics, with tests
-- `firmware/`: PlatformIO project with tested encoder, load cell, motor channel, PID, safety and serial protocol modules; hardware drivers are stubs
+- `firmware/`: PlatformIO project with moteus CAN-FD, NAU7802 load cell and e-stop drivers, a shoulder bring-up tool and host unit tests; not yet run on hardware (see [`firmware-bringup.md`](firmware-bringup.md))
 - `analysis/matlab/`: backlash/stiffness, efficiency, torque constant and force tracking functions with self-checks
 - `test-data/templates/`: CSV headers for each planned test
 - CI runs all three on every pull request

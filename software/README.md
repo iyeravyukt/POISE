@@ -1,6 +1,6 @@
 # software/
 
-Laptop-side Python for POISE: kinematics, belt coupling and statics. Later: motion planning, force control and the USB link to `firmware/`.
+Laptop-side Python for POISE: kinematics, belt coupling, statics, and a force-control simulation. Later: motion planning and the USB link to `firmware/`.
 
 ## Install and test
 
@@ -19,6 +19,22 @@ pytest
 | `poise.kinematics` | Forward kinematics, closed-form inverse kinematics (elbow up/down, rail position chosen or given), joint-limit checks, tool-tip Jacobian. |
 | `poise.coupling` | `BeltCoupling`: maps J2/J3 actuator angles to true joint angles and back, and joint torques to actuator torques. |
 | `poise.statics` | Joint torques to hold a pose against gravity (point masses on each link) and a tip contact force. Used later for gravity compensation; also a cross-check on `analysis/sizing/`. |
+| `poise.sim` | **Simulation only, assumed parameters.** Planar J1 to J3 dynamics with flexible, backlashed belts and gearboxes, a gel-phantom contact model, a 320 Hz load cell, and three force controllers (direct force PI, admittance, impedance). See [`docs/force-control-design.md`](../docs/force-control-design.md). |
+
+## Force-control simulation
+
+```bash
+pip install -e '.[dev,sim]'                    # adds matplotlib for the plots
+python studies/force_control_study.py          # ~4 min on 4 cores, writes studies/output/
+```
+
+```python
+from poise.sim import ForcePIController, assumed_parameters, run
+
+p = assumed_parameters()  # every value is a guess; see params.py
+res = run(p, ForcePIController(p, kp=2, ki=15))
+print(res.metrics["rms_error_n"])  # simulated, not measured
+```
 
 ## Conventions
 

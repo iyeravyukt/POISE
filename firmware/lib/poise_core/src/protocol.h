@@ -5,6 +5,9 @@
 //   EN 1            enable motors (EN 0 disables)
 //   CMD 2 0.125     joint 2 (shoulder) command, normalised [-1, 1]
 //   TARE            tare the load cell
+//   CAL 9.81        calibrate the load cell with a known force in newtons
+//   POS 2 0.5       joint 2 position hold at 0.5 rad (moteus position loop)
+//   STATE           one line with every joint's state and the tip force
 // Text keeps it easy to debug with a serial monitor. It can move to a binary
 // format later if bandwidth requires it.
 #pragma once
@@ -14,7 +17,17 @@
 
 namespace poise {
 
-enum class CommandType : uint8_t { Invalid, Ping, Enable, JointCommand, Tare, Status };
+enum class CommandType : uint8_t {
+  Invalid,
+  Ping,
+  Enable,
+  JointCommand,
+  Tare,
+  Status,
+  Calibrate,
+  Position,
+  State,
+};
 
 struct Command {
   CommandType type = CommandType::Invalid;
