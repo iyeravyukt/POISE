@@ -1,6 +1,6 @@
 # Cycloidal stage report: j1_shoulder_15to1
 
-Generated 2026-12-15 by `tools/cycloid` (POISE). Overall: **PASS**.
+Generated 2026-12-16 by `tools/cycloid` (POISE). Overall: **PASS**.
 
 > These are **design estimates** from an idealised model (rigid parts, zero clearance, perfect load sharing, no friction). They are not test results. Real peak forces are higher because clearances put the load on fewer pins. Confirm with FEA and with measurements on the test stand.
 
@@ -21,7 +21,7 @@ Generated 2026-12-15 by `tools/cycloid` (POISE). Overall: **PASS**.
 | `bore_radius` | 15.0 |
 | `pin_radius_mod` | 0.02 |
 | `pin_circle_mod` | 0.0 |
-| `output_torque_nm` | 28.6 |
+| `output_torque_nm` | 29.1 |
 | `load_share` | None |
 | `efficiency` | 0.8 |
 | `input_rpm` | 215.0 |
@@ -59,13 +59,13 @@ Generated 2026-12-15 by `tools/cycloid` (POISE). Overall: **PASS**.
 
 | Quantity | Value | Note |
 | --- | --- | --- |
-| Output torque (gearbox) | 28.600 N*m | your input |
-| Torque on most loaded disc | 14.300 N*m | load share 0.500 |
-| Input torque needed | 2.3833 N*m | efficiency 0.8 |
-| Peak ring pin force | 198.2 N | closed form 198.6 N; 7-8 pins share load |
-| Peak output pin force | 297.9 N | closed form 297.9 N |
-| Eccentric bearing radial load | 1003.4 N peak, 988.8 N mean | per disc |
-| Peak Hertz contact stress | 436 MPa | E* = 58797 MPa |
+| Output torque (gearbox) | 29.100 N*m | your input |
+| Torque on most loaded disc | 14.550 N*m | load share 0.500 |
+| Input torque needed | 2.4250 N*m | efficiency 0.8 |
+| Peak ring pin force | 201.7 N | closed form 202.1 N; 7-8 pins share load |
+| Peak output pin force | 303.1 N | closed form 303.1 N |
+| Eccentric bearing radial load | 1021.0 N peak, 1006.1 N mean | per disc |
+| Peak Hertz contact stress | 440 MPa | E* = 58797 MPa |
 | Input shaft support bearings | radial forces cancel (ideal), couple = bearing load x disc spacing | size the input shaft bearings for this couple |
 
 ## Checks
@@ -81,7 +81,7 @@ Generated 2026-12-15 by `tools/cycloid` (POISE). Overall: **PASS**.
 | Wall: between output holes | **PASS** | 10.969 mm | Neighbouring output holes: at least min_wall. |
 | Wall: output holes to bearing bore | **PASS** | 5.300 mm | Output holes and the central bore: at least min_wall. |
 | Disc meshes with ring pins (all discs) | **PASS** | min clearance 19.9 um, max 20.0 um over all discs | Swept the crank over one pin pitch for every disc; no pin overlaps a disc. |
-| Hertz contact stress | **SKIP** | 436 MPa (ideal model) | Set allowable_contact_mpa for your disc material to grade this. |
+| Hertz contact stress | **SKIP** | 440 MPa (ideal model) | Set allowable_contact_mpa for your disc material to grade this. |
 | Eccentric bearing L10 life | **SKIP** | - | Set input_rpm and eccentric_bearing_c_n. |
 
 ## Files

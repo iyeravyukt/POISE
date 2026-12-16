@@ -2,11 +2,11 @@
 
 The POISE arm as a robot description: one parameter file, a URDF generated from it, and a browser viewer.
 
-> **Placeholder model.** Geometry is boxes and cylinders. Every dimension and mass in `poise_arm.toml` is tagged `[estimate]` (copied from the torque sizing in `analysis/sizing/`) or `[assumed]` (picked for this model, no source). None of it is CAD, and none of it should be quoted as a spec. Replace values from Fusion as the design firms up.
+> **Placeholder model.** Geometry is boxes and cylinders. Every dimension and mass in `poise_arm.toml` is tagged `[estimate]` (torque-sizing estimates), `[calculated]` (from catalogue parts, e.g. link lengths from the stock belts), `[sourced]` or `[assumed]` (picked for this model, no source). None of it is CAD, and none of it should be quoted as a spec. Replace values from Fusion as the design firms up.
 
 | File | What it is |
 |---|---|
-| `poise_arm.toml` | **The single source.** Link lengths, offsets, joint limits, belt tooth counts, mass elements, and visual-only sizes. Loaded by `software/src/poise/params.py`, so the kinematics, statics and URDF all use the same numbers. |
+| `poise_arm.toml` | **The single source.** Link lengths, offsets, joint limits, belt tooth counts, mass elements, and visual-only sizes. Loaded by `software/src/poise/params.py`, so the kinematics, statics, URDF, force-control sim, torque sizing, belt drive and rail scripts all use the same numbers (list in [`docs/design-summary.md`](../docs/design-summary.md)). |
 | `urdf/poise.urdf` | Generated. Do not edit by hand. |
 | `viewer/` | Static three.js + [urdf-loader](https://github.com/gkjohnson/urdf-loaders) page with a slider per joint, presets and a live tool-tip readout. |
 
@@ -24,7 +24,7 @@ python -m poise.urdf check         # up to date? FK and gravity torques match so
 2. **Forward kinematics.** A small URDF reader in `poise.urdf` that knows nothing about `poise.geometry` chains the joint origins and axes for 2,000 random joint configurations within limits. The turret, shoulder, elbow, wrist and tip positions, the pitch-joint axes and the tool direction must match `poise.kinematics.frames` to 1e-9.
 3. **Masses.** Gravity torques at J1 to J3 computed from the URDF `<inertial>` blocks must match `poise.statics.joint_torques` with the same masses, to 1e-4 N m (the URDF stores 6 significant figures).
 
-The tests also fail if `poise_arm.toml` drifts from the torque-sizing estimates (`analysis/sizing/poise_sizing.py`) or the force-control sim's assumed masses (`poise.sim.assumed_parameters`), so update those together.
+The torque sizing (`analysis/sizing/poise_sizing.py`) and the force-control sim (`poise.sim.assumed_parameters`) read this file directly; the tests check they still do, and the belt and rail tests check that `link1`/`link2` match the stock belt centre distances and the rail limit matches the calculated travel.
 
 ## Kinematic tree
 
@@ -38,7 +38,7 @@ base_link (rail on the wall)
   tool_tip  fixed                 -> tool_tip
 ```
 
-Frames match `software/src/poise/geometry.py`: x along the rail, y out of the wall, z up, origin on the rail axis at rail home. Every link points along +y at zero angles. **Joint values are true joint angles** (what the output encoders read). The elbow and wrist belt coupling (moving the shoulder turns the elbow by the pulley ratio) lives in `poise.coupling`, not in the URDF.
+Frames match `software/src/poise/geometry.py`: x along the rail, y out of the wall, z up, origin at the centre of the four rail blocks, on their top face, at rail home (the same frame as `analysis/rail/poise_rail.py`). Every link points along +y at zero angles. **Joint values are true joint angles** (what the output encoders read). The elbow and wrist belt coupling (moving the shoulder turns the elbow by the pulley ratio) lives in `poise.coupling`, not in the URDF.
 
 Inertials: link structures are boxes with the link's visual cross-section, the elbow-mounted J3 drive is a cylinder, and point masses get the inertia of a 20 mm sphere so every tensor is valid. Effort and velocity limits are required by the URDF format; the values are sizing estimates and the viewer ignores them.
 

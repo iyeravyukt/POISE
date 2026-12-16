@@ -2,6 +2,7 @@
 
 Design notes and project records.
 
+- [`design-summary.md`](design-summary.md): **start here**: one-page current baseline (key numbers with their sources), open decisions and assumptions
 - [`roadmap.md`](roadmap.md): phases, milestones and exit criteria
 - [`design-decisions.md`](design-decisions.md): why each major choice was made
 - [`bom.md`](bom.md): bill of materials summary, with the full list in [`bom.csv`](bom.csv)

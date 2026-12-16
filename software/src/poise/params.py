@@ -22,6 +22,7 @@ if sys.version_info >= (3, 11):
 else:  # pragma: no cover - exercised on the 3.10 CI job
     import tomli as tomllib
 
+HTD5M_PITCH = 0.005  # m, HTD 5M tooth pitch
 BODIES = ("carriage", "turret", "link1", "link2", "tool")
 SHAPES = ("point", "rod", "cylinder")
 
@@ -58,6 +59,7 @@ class ArmParams:
     masses: tuple[MassSpec, ...]
     visual: dict = field(default_factory=dict)
     meta: dict = field(default_factory=dict)
+    belts: dict = field(default_factory=dict)
     source: Path | None = None
 
     def point_masses(self) -> list[PointMass]:
@@ -74,6 +76,21 @@ class ArmParams:
 
     def total_mass(self, bodies=BODIES) -> float:
         return sum(m.kg for m in self.masses if m.body in bodies)
+
+    def mass(self, name: str) -> MassSpec:
+        for m in self.masses:
+            if m.name == name:
+                return m
+        raise KeyError(name)
+
+    def pulley_pitch_radius(self, belt: int, which: str) -> float:
+        """HTD 5M pitch radius (m) of belt 1 or 2's "drive" or "driven" pulley."""
+        # Keys are named after the joint each belt drives: belt 1 -> J2 ("drive2_teeth").
+        teeth = int(self.belts[f"{which}{belt + 2}_teeth"])
+        return teeth * HTD5M_PITCH / (2 * math.pi)
+
+    def belt_widths_m(self) -> tuple[float, float]:
+        return tuple(float(w) / 1000 for w in self.belts["width_mm"])
 
 
 def repo_root() -> Path:
@@ -126,6 +143,27 @@ def load_arm_params(path: str | Path | None = None) -> ArmParams:
         wrist_drive_on_link1=bool(_require(b, "wrist_drive_on_link1", "belts")),
     )
 
+    body_length = {"link1": geometry.link1, "link2": geometry.link2, "tool": geometry.tool}
+
+    def _along(raw: dict, key: str, default: float = 0.0) -> float:
+        """A distance along the body: a number, or "end" / "mid" of the body's length.
+
+        "end" and "mid" let masses follow a link-length change (link lengths are set by
+        the stock belt lengths, see docs/belt-drives.md) without editing every entry.
+        """
+        value = raw.get(key, default)
+        if isinstance(value, str):
+            body = str(raw["body"])
+            if body not in body_length:
+                raise ValueError(
+                    f"{raw['name']}: {key} = {value!r} only works on {tuple(body_length)}"
+                )
+            frac = {"end": 1.0, "mid": 0.5, "body": 1.0}.get(value)
+            if frac is None:
+                raise ValueError(f"{raw['name']}: {key} must be a number, 'end' or 'mid'")
+            return frac * body_length[body]
+        return float(value)
+
     masses = []
     for raw in data.get("mass", []):
         masses.append(
@@ -133,9 +171,9 @@ def load_arm_params(path: str | Path | None = None) -> ArmParams:
                 name=str(raw["name"]),
                 body=str(raw["body"]),
                 kg=float(raw["kg"]),
-                at=float(raw["at"]),
+                at=_along(raw, "at"),
                 shape=str(raw["shape"]),
-                length=float(raw.get("length", 0.0)),
+                length=_along(raw, "length"),
                 radius=float(raw.get("radius", 0.0)),
             )
         )
@@ -149,5 +187,6 @@ def load_arm_params(path: str | Path | None = None) -> ArmParams:
         masses=tuple(masses),
         visual=dict(data.get("visual", {})),
         meta=dict(data.get("meta", {})),
+        belts=dict(b),
         source=path,
     )

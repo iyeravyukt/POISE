@@ -1,7 +1,8 @@
 # Candidate 15:1 stage for J0 turret, J1 shoulder and the J2 elbow drive.
 #
-# Loads come from the joint torque sizing (docs/torque-sizing.md, PR #3):
-# J1 sets the requirement at 25.4 N*m continuous, 28.6 N*m peak at the output,
+# Loads come from the joint torque sizing (docs/torque-sizing.md), run on the
+# shared arm model (model/poise_arm.toml, link lengths 386/309 mm from the belts):
+# J1 sets the requirement at 25.8 N*m continuous, 29.1 N*m peak at the output,
 # 1.5 rad/s max output speed, 80 % assumed efficiency. Those are calculated
 # from ESTIMATED masses, not measured.
 #
@@ -29,11 +30,12 @@ pin_radius_mod = 0.02            # 20 um running clearance, tune after the first
 pin_circle_mod = 0.0
 
 [loads]
-output_torque_nm = 28.6          # peak, J1 (PR #3 estimate)
+output_torque_nm = 29.1          # peak, J1 (analysis/sizing, estimated masses)
 efficiency = 0.8                 # assumed, to be measured
 input_rpm = 215.0                # 1.5 rad/s output x 15 = 22.5 rad/s input
 eccentric_bearing_c_n = 0.0      # fill in from the chosen bearing's datasheet
-output_radial_load_n = 0.0       # J2 drive copy: 386 N belt pull (PR #3)
+output_radial_load_n = 0.0       # belt pulleys spin on stubs fixed to the links, so belt
+                                 # tension never reaches the gearbox output (docs/belt-drives.md)
 
 [materials]
 disc_material = "al7075"

@@ -50,29 +50,39 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "sizing"))
 
 import poise_sizing as ps  # noqa: E402  (arm masses and kinematics, one source of truth)
+from poise.params import load_arm_params  # noqa: E402  (on the path via poise_sizing)
 
 G = 9.81
 
 # ---------------------------------------------------------------------------
 # Parameters. ALL VALUES ARE ESTIMATES until CAD masses or measurements exist.
 # ---------------------------------------------------------------------------
+# The shared arm model (model/poise_arm.toml) uses this script's frame, so the J0/J1
+# position on the carriage and the carriage masses come from it.
+_MODEL = load_arm_params()
+_G = _MODEL.geometry
+# Carriage parts: [x, y, z] CoM positions are this script's (concept layout); kg from the model.
+_CARRIAGE_POS = {
+    "carriage_plate_6mm_al": [0.0, 0.004, 0.0],
+    "j0_shelf_and_gussets": [0.0, 0.09, -0.12],
+    "j0_actuator": [0.0, 0.16, -0.08],
+}
+
 DEFAULT_PARAMS = {
-    "_note": "Estimates for early sizing. Arm masses come from analysis/sizing/poise_sizing.py.",
+    "_note": "Estimates for early sizing. Arm and carriage masses come from model/poise_arm.toml.",
     "layout": {
         "block_spacing_x": 0.20,  # centre-to-centre of the two blocks on one rail (m)
         "rail_spacing_z": 0.18,  # centre-to-centre of the upper and lower rail (m)
-        "j0_axis_y": 0.16,  # J0 axis distance out from the block face (m)
-        "j1_axis_z": 0.06,  # J1 axis height above the block-pattern centre (m)
+        "j0_axis_y": _G.turret_offset_y,  # J0 axis out from the block face (m), model
+        # J1 axis height above the block-pattern centre (m), model
+        "j1_axis_z": round(_G.turret_offset_z + _G.shoulder_height, 9),
         "carriage_width_x": 0.30,  # carriage plate length along the rail (m)
         "end_clearance": 0.03,  # per end: bumper + switch trip distance (m)
     },
     # Carriage parts that move with the rail: [kg, x, y, z] (CoM, m)
-    "carriage_masses": {
-        "carriage_plate_6mm_al": [1.5, 0.0, 0.004, 0.0],
-        "j0_shelf_and_gussets": [0.6, 0.0, 0.09, -0.12],
-        "j0_actuator": [0.9, 0.0, 0.16, -0.08],
-    },
-    "block_mass": 0.30,  # per HGH20CA block (sourced, HIWIN data via distributor)
+    "carriage_masses": {name: [_MODEL.mass(name).kg, *pos] for name, pos in _CARRIAGE_POS.items()},
+    # per HGH20CA block (sourced, HIWIN data via distributor), model
+    "block_mass": round(_MODEL.mass("rail_blocks_4x_hgh20ca").kg / 4, 9),
     "wall_assembly": {
         # Each rail sits on its own 2080 extrusion (80 mm tall, 40 mm deep), lagged
         # through to the studs, so the anchor rows are at the rail heights.

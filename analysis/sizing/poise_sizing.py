@@ -4,7 +4,8 @@ POISE joint torque sizing, motor selection and belt checks.
 
 Every number this script produces is CALCULATED from the parameters below.
 The parameters themselves are ESTIMATES (nothing has been built or measured yet).
-Change them in a JSON file and pass it with --params to re-run the sizing:
+Geometry, masses and belts come from model/poise_arm.toml (the shared arm model).
+Edit that file, or override any value in a JSON file passed with --params:
 
     python analysis/sizing/poise_sizing.py                      # defaults
     python analysis/sizing/poise_sizing.py --params my.json     # overrides
@@ -51,51 +52,70 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # ---------------------------------------------------------------------------
 # Parameters. ALL VALUES ARE ESTIMATES until CAD masses or measurements exist.
 # Units: SI (m, kg, N, Nm, rad/s, rad/s^2) unless the key name says otherwise.
+#
+# Geometry, masses, belt teeth and the pose range come from the shared arm model
+# model/poise_arm.toml (loaded through software/src/poise/params.py), so this
+# script, the URDF, the force-control sim, the belt and the rail scripts all use
+# the same numbers. Loads and drive assumptions below are this script's own.
 # ---------------------------------------------------------------------------
+REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(REPO, "software", "src"))
+from poise.params import load_arm_params  # noqa: E402
+
+POSE_STEP_DEG = 5  # pose grid step for the sweep (about 110k poses)
+
+
+def params_from_model(path=None):
+    """The arm part of the sizing parameters, built from model/poise_arm.toml."""
+    arm = load_arm_params(path)
+    g = arm.geometry
+    b = arm.belts
+
+    def deg(lim):
+        return [round(math.degrees(lim.lower), 6), round(math.degrees(lim.upper), 6), POSE_STEP_DEG]
+
+    masses = {m.name: [m.kg, m.body, m.at] for m in arm.masses if m.body in ("link1", "link2", "tool")}
+    rods = {m.name: m.length for m in arm.masses if m.shape == "rod"}
+    base = {m.name: [m.kg, m.at] for m in arm.masses if m.body == "turret"}
+    return {
+        "_source": "model/poise_arm.toml",
+        "geometry": {
+            "L1": g.link1,          # shoulder (J1) to elbow (J2) axis
+            "L2": g.link2,          # elbow (J2) to wrist (J3) axis
+            "L_tool": g.tool,       # wrist axis to tool tip (load cell + holder + wand)
+            "j0_to_j1_offset": g.shoulder_offset,  # horizontal offset of the J1 axis from the J0 axis
+        },
+        # name: [kg, body, distance along body from its proximal joint (m)]
+        # body: "link1" (moves with th1), "link2" (moves with th2), "tool" (moves with th3)
+        "masses": masses,
+        # link structures treated as slender rods for rotary inertia about their CoM: name -> length
+        "link_rod_inertia": rods,
+        # carried by the turret, near the J0 axis: [kg, horizontal radius from J0 axis]
+        "base_masses": base,
+        # carriage plate, shelf, J0 actuator, rail blocks (kg): rail sizing only
+        "carriage_and_j0_mass": round(arm.total_mass(("carriage",)), 9),
+        "belts": {
+            "r1": b["driven2_teeth"] / b["drive2_teeth"],  # belt 1 ratio, driven (elbow) / driver
+            "r2": b["driven3_teeth"] / b["drive3_teeth"],  # belt 2 ratio, driven (wrist) / driver
+            "driver_teeth_1": int(b["drive2_teeth"]),
+            "driver_teeth_2": int(b["drive3_teeth"]),
+            "width_mm_1": int(b["width_mm"][0]),
+            "width_mm_2": int(b["width_mm"][1]),
+            "center_distance_1": g.link1,
+            "center_distance_2": g.link2,
+            "service_factor": 1.5,  # applied on top of the catalogue rating (estimate)
+        },
+        "pose_range_deg": {
+            "th1": deg(g.limits["shoulder"]),  # link 1 absolute angle from horizontal
+            "q2": deg(g.limits["elbow"]),      # elbow relative angle
+            "q3": deg(g.limits["wrist"]),      # wrist relative angle
+        },
+    }
+
+
 DEFAULT_PARAMS = {
     "_note": "All values are estimates for early sizing. Replace with CAD masses as the design firms up.",
-    "geometry": {
-        "L1": 0.38,          # shoulder (J1) to elbow (J2) axis
-        "L2": 0.30,          # elbow (J2) to wrist (J3) axis
-        "L_tool": 0.12,      # wrist axis to tool tip (load cell + holder + wand)
-        "j0_to_j1_offset": 0.05,   # horizontal offset of the J1 axis from the J0 axis
-    },
-    "masses": {
-        # name: [kg, body, distance along body from its proximal joint (m) or "L1"/"L2"]
-        # body: "link1" (moves with th1), "link2" (moves with th2), "tool" (moves with th3)
-        "link1_structure_and_belt1": [0.50, "link1", 0.19],
-        "j3_drive_actuator_at_elbow": [0.70, "link1", 0.38],
-        "elbow_pulleys_bearings_encoder": [0.30, "link1", 0.38],
-        "link2_structure_and_belt2": [0.35, "link2", 0.15],
-        "wrist_pulley_bearings_encoder": [0.20, "link2", 0.30],
-        "tool_loadcell_holder_wand": [1.00, "tool", 0.07],
-    },
-    "link_rod_inertia": {
-        # treat the link structures as slender rods for rotary inertia about their CoM
-        "link1_structure_and_belt1": 0.38,
-        "link2_structure_and_belt2": 0.30,
-    },
-    "base_masses": {
-        # carried by the turret / carriage, near the J0 axis: [kg, horizontal radius from J0 axis]
-        "j1_actuator": [0.90, 0.06],
-        "j2_drive_actuator": [0.90, 0.06],
-        "turret_structure": [0.80, 0.03],
-    },
-    "carriage_and_j0_mass": 2.5,        # carriage plate, J0 actuator, rail bearing blocks (kg)
-    "belts": {
-        "r1": 2.0,                       # belt 1 ratio, driven (elbow) / driver (shoulder) teeth
-        "r2": 2.0,                       # belt 2 ratio, driven (wrist) / driver (elbow) teeth
-        "driver_teeth_1": 20,
-        "driver_teeth_2": 20,
-        "center_distance_1": 0.38,
-        "center_distance_2": 0.30,
-        "service_factor": 1.5,           # applied on top of the catalogue rating (estimate)
-    },
-    "pose_range_deg": {
-        "th1": [-90, 90, 5],             # link 1 absolute angle from horizontal
-        "q2": [-150, 150, 5],            # elbow relative angle
-        "q3": [-120, 120, 5],            # wrist relative angle
-    },
+    **params_from_model(),
     "loads": {
         "contact_force": 20.0,           # max tip force (N), design assumption, adjustable
         "alpha_joint": {"J0": 5.0, "J1": 5.0, "J2": 5.0, "J3": 5.0},   # joint accel (rad/s^2)

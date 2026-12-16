@@ -22,17 +22,17 @@ Contents: [Design targets](#1-design-targets) · [Stack-up](#2-actuator-stack-up
 
 | Item | Value | Source |
 |---|---|---|
-| Peak output torque (design) | 28.6 N·m | torque-sizing.md, estimated masses |
-| Continuous output torque | 25.4 N·m (conservative case), 5.0 N·m pressing straight down | torque-sizing.md |
+| Peak output torque (design) | 29.1 N·m | torque-sizing.md, estimated masses (was 28.6 before the belt-drive link lengths) |
+| Continuous output torque | 25.8 N·m (conservative case), 5.1 N·m pressing straight down | torque-sizing.md |
 | Max output speed | 1.5 rad/s (215 rpm at the motor) | torque-sizing.md |
-| Fixture load rating | 1.5 × peak = 42.9 N·m | this page. **Tests stop at 28.6 N·m**; the margin is for the fixture only |
+| Fixture load rating | 1.5 × peak = 43.7 N·m | this page. **Tests stop at 29.1 N·m**; the margin is for the fixture only |
 | Gearbox | 15:1 **Rev B**: 16 ring pins Ø8 on Ø80, e = 1.4 mm, 2 discs × 10 mm, 8 output pins Ø5 on Ø48 | [`tools/cycloid/designs/j1_shoulder_15to1_revb`](../tools/cycloid/designs/j1_shoulder_15to1_revb/report.md), chosen in [`disc-material-trade-study.md`](disc-material-trade-study.md) (proposed) |
 | Predicted geometric backlash | 6.67 arcmin (profile modification only; real backlash will be larger) | cycloid tool report |
 | Motor | ODrive M8325s 100KV: Ø92, 46.5 mm mounting plane to rotor face, stator M4 on Ø40, rotor M3 on Ø31 with a Ø3 locating pin, Kt 0.083 N·m/A | [ODrive shop page](https://shop.odriverobotics.com/products/m8325s), [ODrive motor docs](https://docs.odriverobotics.com/v/latest/hardware/odrive-motors.html) |
 | Driver | mjbots moteus-n1 with heatsink + fan, MA600 output encoder on AUX2 | bom.md |
 
 Motor current needed at the output, using Kt × 15 × the **assumed** 80 % efficiency: 5 A for 5 N·m, 10 A for 10 N·m,
-20 A for 20 N·m, 28.7 A for 28.6 N·m. Anything above the cooled n1's 26 A continuous rating is a short hold only.
+20 A for 20 N·m, 29.2 A for 29.1 N·m. Anything above the cooled n1's 26 A continuous rating is a short hold only.
 
 ## 2. Actuator stack-up
 
@@ -59,13 +59,13 @@ the back). The 104 mm comes from a 2 mm gap and 4 mm wall around the 92 mm rotor
 
 ### Why the output pins get a support ring
 
-The cycloid tool's peak output-pin force is 297.9 N. If each 5 mm pin only sticks out of the carrier like a
-cantilever, the far disc loads it about 15 mm out and the script gives **129 µm** of deflection and 401 MPa bending
+The cycloid tool's peak output-pin force is 303.1 N. If each 5 mm pin only sticks out of the carrier like a
+cantilever, the far disc loads it about 15 mm out and the script gives **131 µm** of deflection and 408 MPa bending
 stress. That deflection is more than six times the 20 µm running clearance the disc profile is designed with, so the
 load sharing the tool assumes would not happen. A 4 mm ring that links the pin tips (it turns with the output)
-cuts this to **6 µm and 99 MPa**. Cost: 4.5 mm of length and one more part.
+cuts this to **6 µm and 101 MPa**. Cost: 4.5 mm of length and one more part.
 
-Ring pins are seated at both ends (bulkhead and end cap) with 26.5 mm free span: 0.5 µm and 12 MPa at the 170.4 N
+Ring pins are seated at both ends (bulkhead and end cap) with 26.5 mm free span: 0.5 µm and 12 MPa at the 173.4 N
 peak pin force.
 
 ### Input shaft
@@ -89,18 +89,18 @@ tool's **peak** loads held constant, which is pessimistic for an arm that rarely
 
 | Position | Part | d × D × B (mm) | Cr / C0r (kN) | Load (calculated) | Result (calculated) |
 |---|---|---|---|---|---|
-| Eccentric, one per disc (×2) | 61903-2RS | 17 × 30 × 7 | 4.90 / 2.55 | 914 N peak | L10 = 11,183 h at 229 rpm relative; C0/P = 2.8 |
-| Input shaft support, in the carrier (×1) | 61801-2RS | 12 × 21 × 5 | 2.04 / 1.04 | 226 N | L10 ≈ 53,400 h; C0/P = 4.6 |
-| Output, in the end cap (×2) | 61808-2RS | 40 × 52 × 7 | 5.40 / 4.40 | 193 N / 336 N at 1.5 × peak on the lever | C0/P = 13 (static, test stand) |
+| Eccentric, one per disc (×2) | 61903-2RS | 17 × 30 × 7 | 4.90 / 2.55 | 930 N peak | L10 = 10,616 h at 229 rpm relative; C0/P = 2.7 |
+| Input shaft support, in the carrier (×1) | 61801-2RS | 12 × 21 × 5 | 2.04 / 1.04 | 230 N | L10 ≈ 50,700 h; C0/P = 4.5 |
+| Output, in the end cap (×2) | 61808-2RS | 40 × 52 × 7 | 5.40 / 4.40 | 196 N / 341 N at 1.5 × peak on the lever | C0/P = 13 (static, test stand) |
 
 Notes:
-- **The 61903 is set by the disc design.** The tool's `bore_radius = 15` is the 61903's 30 mm OD. The 11,183 h
+- **The 61903 is set by the disc design.** The tool's `bore_radius = 15` is the 61903's 30 mm OD. The 10,616 h
   matches the tool's own L10 check (11,181 h) when `eccentric_bearing_c_n = 4900` (it is 0 in the example file; worth
   setting).
-- **The two discs' bearing forces cancel, but their moment does not.** 914 N × 11 mm disc spacing = 10.1 N·m. It is
+- **The two discs' bearing forces cancel, but their moment does not.** 930 N × 11 mm disc spacing = 10.2 N·m. It is
   reacted by the 61801 and by the motor's own rotor bearings. The script takes the motor bearing reaction at the
-  rotor face (the shortest plausible span, so pessimistic): 226 N. **Ask ODrive whether the M8325s bearings
-  accept about 220 N of radial load at the rotor face.** If not, add a bearing in the bulkhead and decouple the
+  rotor face (the shortest plausible span, so pessimistic): 230 N. **Ask ODrive whether the M8325s bearings
+  accept about 230 N of radial load at the rotor face.** If not, add a bearing in the bulkhead and decouple the
   shaft from the rotor with a short flexible coupling.
 - **61808 pair for the arm.** On the stand the output bearings only see the lever load. On the arm, J1's output
   also carries link 1's moment, and the J2 copy carries a 386 N belt pull. 13 mm between bearing centres is short
@@ -120,7 +120,7 @@ Parameters, or a parameter import add-in) so the CAD and the script stay in sync
 | 2 | Motor can + bulkhead | 6061, turned + milled | ID 96, wall 4, flange at the plate end. Bulkhead 8 mm with 16× Ø8 ring-pin bores on Ø80 and a Ø20 centre bore. One radial Ø4 H7 lock port at z = 49.5. Vent slots in the wall so the motor can breathe. 2× Ø4 dowel holes to the end cap |
 | 3 | Lock ring | 6061, Ø84 × 6 | M3 c'bores on Ø31 to the rotor, Ø12 H7 centre (shaft press fit + Ø3 cross pin), 16 radial Ø4 H7 holes 8 mm deep in the rim |
 | 4 | Input shaft | 1045/4140, turned | See 2. Cams Ø17 k5 for the 61903 inner races; journals Ø12 k5 |
-| 5 | Discs A and B (same part) | 7075-T6 plate, 10 mm (v1) | From the Rev B `disc1.dxf`; Ø30 H7 bore for the 61903, 8× Ø7.8 output holes on Ø48. Material proposed in [`disc-material-trade-study.md`](disc-material-trade-study.md) (ideal-model Hertz 343 MPa); FEA per [`fea-plan.md`](fea-plan.md) before cutting metal |
+| 5 | Discs A and B (same part) | 7075-T6 plate, 10 mm (v1) | From the Rev B `disc1.dxf`; Ø30 H7 bore for the 61903, 8× Ø7.8 output holes on Ø48. Material proposed in [`disc-material-trade-study.md`](disc-material-trade-study.md) (ideal-model Hertz 346 MPa); FEA per [`fea-plan.md`](fea-plan.md) before cutting metal |
 | 6 | Pin support ring | 7075 or steel, Ø62 × 4 | 8× Ø5 H7 (slip) on Ø48, Ø24 bore (clears the cam orbit) |
 | 7 | Output carrier | 4140 or 7075, turned | Ø62 × 8 flange with 8× Ø5 press holes on Ø48; Ø40 k5 hub through the 61808s; Ø21 H7 × 5 recess for the 61801 on the inside; output face: 6× M4 and 2× Ø4 H7 on Ø30, magnet pocket in the centre; DIN 471 40 × 1.75 groove |
 | 8 | End cap | 6061, turned + milled | 8 mm pin wall with 16× Ø8 on Ø80 (match-drilled with part 2); Ø52 H7 seat for the 61808 pair with a shoulder at the inner end and a DIN 472 52 × 2 groove at the outer end; flange to the can |
@@ -132,7 +132,7 @@ Fabrication notes:
   and drill + ream all 16 holes in one set-up. A small position error between the two walls tilts every pin. Ream
   for the slight clearance the trade study recommends, so the ring pins can roll.
 - **The output face is too small for bolts alone.** 6× M4 on Ø30 cannot carry 43 N·m by friction, so 2× Ø4
-  dowels take the torque (calculated 1,430 N each at 1.5 × peak: 114 MPa shear, 45 MPa bearing on 6061). The arm's
+  dowels take the torque (calculated 1,455 N each at 1.5 × peak: 116 MPa shear, 45 MPa bearing on 6061). The arm's
   link 1 uses the same pattern.
 - **Running gaps:** 0.5 mm between parts that turn at different speeds (support ring, discs, carrier). Use PTFE or
   bronze shim washers if a disc rubs.
@@ -160,18 +160,18 @@ can be hung directly.
 |---|---|---|
 | Base plate | 6061, clamped to the bench with two C-clamps. A 3 mm steel strip along it for the magnetic bases | 12 × 300 × 450 mm |
 | Upright | 6061, two corner gussets to the base. Actuator motor plate bolts to its face with 4× M5; cut-out behind for the moteus-n1, fan and wires | 12 × 220 × 350 mm, axis 250 mm above the base |
-| Input lock | Hardened Ø4 L-pin through the can's radial port into one of the lock ring's 16 holes. Any input position, in 22.5° steps | Pin force 68 N at 1.5 × peak (calculated). 0.02 mm pin clearance shows up as only 0.11 arcmin at the output |
+| Input lock | Hardened Ø4 L-pin through the can's radial port into one of the lock ring's 16 holes. Any input position, in 22.5° steps | Pin force 69 N at 1.5 × peak (calculated). 0.02 mm pin clearance shows up as only 0.11 arcmin at the output |
 | Indicator arm (unloaded) | Light bar clamped to the output face **under** the lever with the same bolts and dowels. The dial indicators read this arm, not the loaded lever | 20 × 10 × 460 mm 6061, flat pads at ±200 mm, Ø20 centre hole |
 | Lever | Bar on the output face, Ø6 H7 load holes at ±100, ±200, ±300 mm, Ø20 centre hole | 30 (deep) × 12 × 680 mm 6061 |
-| Load link | Rod end → S-beam load cell → M8 RH/LH turnbuckle → rod end → clevis on the base. Vertical when the lever is level. Turning the turnbuckle pulls **or pushes**, so torque sweeps smoothly through zero | 95 N at peak, 143 N at 1.5 × peak (49 % of a 30 kg cell) |
+| Load link | Rod end → S-beam load cell → M8 RH/LH turnbuckle → rod end → clevis on the base. Vertical when the lever is level. Turning the turnbuckle pulls **or pushes**, so torque sweeps smoothly through zero | 97 N at peak, 146 N at 1.5 × peak (49 % of a 30 kg cell) |
 | Dial indicators (×2) | 0.01 mm, on the steel strip, plungers on the indicator arm pads at +200 and −200 mm | |
 | Hard stops | Two rubber-capped M8 screws under the lever ends, set to about ±3° | |
 | Output encoder bracket | Small bridge from the base that holds the MA600 breakout in front of the lever's centre hole, facing the magnet in the output face | Gap per the MA600 breakout docs |
 | Weight hanger | Clevis + hook for slotted masses at any load hole | |
 | Prony brake (efficiency test) | 6061 drum Ø80 × 20 on the output face (same bolt pattern) instead of the lever. Split arm with two UHMW-PE shoes, clamped by 2× M6 bolts with springs. The arm's end at r = 200 mm reacts on the same load link (fixed length) | Up to about 43 W to absorb (28.6 N·m × 1.5 rad/s) |
 
-**Why a separate indicator arm:** under 143 N at 300 mm, the 30 × 12 lever itself bends 274 µm at the 200 mm
-indicator radius (calculated), which would read as **4.7 arcmin of fake joint twist**. That is the same size as the
+**Why a separate indicator arm:** under 146 N at 300 mm, the 30 × 12 lever itself bends 279 µm at the 200 mm
+indicator radius (calculated), which would read as **4.8 arcmin of fake joint twist**. That is the same size as the
 backlash being measured. Reading an unloaded arm removes it.
 
 **Why two indicators on opposite sides:** the output hub also moves sideways a little as the bearings deflect. Both
@@ -237,7 +237,7 @@ Script: `poise_backlash_stiffness` (or copy [`analyze_backlash.m`](../analysis/m
    indicators with the turnbuckle at zero force.
 2. Load path, approaching every point in one direction only (if you overshoot, carry on, do not back up):
    0 → +T_max in 10 steps → −T_max in 20 steps → 0 in 10 steps. Wait 5 s at each step, then record F, d_R, d_L.
-3. Do 3 cycles at T_max = 10 N·m, then 3 at 20 N·m, then 3 at **28.6 N·m** (the design peak, 95 N on the link).
+3. Do 3 cycles at T_max = 10 N·m, then 3 at 20 N·m, then 3 at **29.1 N·m** (the design peak, 97 N on the link).
    Stop if the curve shows a sudden jump or a crunch is heard.
 4. Save each T_max as its own file. Also log the MA600 angle in a second file with the same torques, to compare the
    encoder against the indicators (its resolution is much coarser than the indicators).
@@ -255,7 +255,7 @@ Script: `poise_torque_constant`.
 1. Lock pin **out**. Lever on, link at +300 mm, turnbuckle set so the lever is level. The output is now held by the
    link and cannot turn more than the stand's compliance.
 2. Torque mode. Current steps: 0 → 20 A in 2 A steps → 0 → −20 A → 0. Hold 2 s each, average the last 1 s of F.
-3. Then single short points at 24 and 28.7 A (≤ 2 s, watch the driver temperature), each direction.
+3. Then single short points at 24 and 29.2 A (≤ 2 s, watch the driver temperature), each direction.
 4. Fit: `k_nm_per_a` is the effective output torque constant. Compare with Kt_cal × 15 × efficiency (from T5).
    The up and down ramps will differ because of static friction: report both fits and the gap between them. That gap
    is how far motor current alone misjudges contact force, which matters for force control.
@@ -302,16 +302,16 @@ step 6).
 - **Stay out of the lever's plane** when loading. The hard stops catch it if something breaks.
 - **Dead weights** hang no higher than 300 mm above the base, with something soft under them.
 - **The brake drum gets hot.** Let it cool between rows.
-- Never exceed 28.6 N·m in a test. The fixture is sized for 1.5 × that so a mistake does not break it.
+- Never exceed 29.1 N·m in a test. The fixture is sized for 1.5 × that so a mistake does not break it.
 
 ## 9. Pre-build checklist
 
 Design and ordering (before cutting metal):
-- [ ] Confirm the target tip force and tool mass (they set 28.6 N·m), or accept the current estimates
+- [ ] Confirm the target tip force and tool mass (they set 29.1 N·m), or accept the current estimates
 - [ ] Check M8325s stock (sold out on 2026-12-15); fallback D6374 at 18:1 needs a new cycloid design
 - [ ] Download the M8325s model from ODrive's Onshape page; confirm the rotor's M3 hole count and depth, the
       locating pin, and the shaft magnet position for the moteus-n1
-- [ ] Ask ODrive whether the M8325s bearings take about 220 N radial at the rotor face (section 3)
+- [ ] Ask ODrive whether the M8325s bearings take about 230 N radial at the rotor face (section 3)
 - [ ] Accept or change the proposed disc material and Rev B geometry ([`disc-material-trade-study.md`](disc-material-trade-study.md)); run the disc FEA in [`fea-plan.md`](fea-plan.md)
 - [ ] Set `eccentric_bearing_c_n = 4900` in `j1_shoulder_15to1_revb.toml` and regenerate (L10 then passes at 11,181 h)
 - [ ] Load `parameters.csv` into Fusion; model parts 1–10; check every running gap with Fusion's interference check

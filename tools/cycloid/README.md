@@ -49,7 +49,7 @@ listed in [`cycloid/params.py`](cycloid/params.py) with its meaning and units (m
 
 | Example | What it is |
 |---|---|
-| [`examples/j1_shoulder_15to1.toml`](examples/j1_shoulder_15to1.toml) | Candidate 15:1 stage for J0, J1 and the J2 drive, loaded with the J1 peak torque from the torque sizing (28.6 N·m, estimate) |
+| [`examples/j1_shoulder_15to1.toml`](examples/j1_shoulder_15to1.toml) | Candidate 15:1 stage for J0, J1 and the J2 drive, loaded with the J1 peak torque from the torque sizing (29.1 N·m, estimate; a test in `analysis/sizing` fails if the sizing moves) |
 | [`examples/j1_shoulder_15to1_revb.toml`](examples/j1_shoulder_15to1_revb.toml) | Rev B of the 15:1 stage: 8 mm pins, 10 mm discs, e = 1.4 mm, 7075-T6 graded against an 800 MPa static limit. Proposed in the disc material trade study |
 | [`examples/j3_wrist_10to1.toml`](examples/j3_wrist_10to1.toml) | Candidate 10:1 stage for the J3 wrist drive (1.6 N·m peak, estimate) |
 

@@ -18,7 +18,7 @@
 | Centre distance (= link length) | **386.3 mm** nominal | **308.9 mm** nominal |
 | Small-pulley bearings | 2 × 6804-2RS (20×32×7) on a Ø20 stub | 2 × 6803-2RS (17×26×5) on a Ø17 stub |
 | Installed tension per strand | 185 N | 57 N |
-| Hub (bearing) load from the belt | 369 N | 114 N |
+| Hub (bearing) load from the belt | 370 N | 114 N |
 | Belt stiffness at the joint | 2,365 to 4,453 N m/rad | 681 to 1,283 N m/rad |
 | Catalogue rating / peak torque | 2.47 (need 1.5) | 2.14 |
 | Tensioner | backside idler, Ø40, ~25 mm slot travel | backside idler, Ø32, ~22 mm slot travel |
@@ -27,15 +27,16 @@ What changed from the torque sizing (PR #3): the small pulleys grew from **20T t
 inside them (a 20T pulley has a 31.8 mm pitch Ø, too small to bore out for any useful bearing), and the joint pulleys grew
 with them to keep the **2:1 ratio**, so the joint torques in [torque-sizing.md](torque-sizing.md) still hold. The link
 lengths are now set by stock belt lengths: **L1 = 386 mm, L2 = 309 mm** instead of 380 and 300 (reach from J1 is
-0.815 m instead of 0.80 m). Re-running the sizing with those lengths raises the J1 peak from 28.56 to **29.02 Nm** (+1.6 %),
-and the M8325s + 15:1 continuous margin from 1.57 to 1.55, still above 1.5. If you'd rather keep 0.80 m, use a
+0.815 m instead of 0.80 m). Those lengths are now in [`model/poise_arm.toml`](../model/poise_arm.toml), and the sizing
+re-run on it (with the link masses moved to the new link ends) raises the J1 peak from 28.6 to **29.1 Nm** (+1.8 %), and
+the M8325s + 15:1 continuous margin from 1.57 to 1.54, still above 1.5. If you'd rather keep 0.80 m, use a
 Gates **950-5M-25** for belt 1 (L1 ≈ 362 mm, reach 0.79 m, J1 peak 27.9 Nm); nothing else on this page changes much.
 
 ## 1. Inputs and assumptions
 
 | Input | Value | Basis |
 |---|---|---|
-| Actuator-output (small pulley) torque, belt 1 | 5.94 Nm cont / 6.30 Nm peak | **Estimate**: torque sizing re-run with L1 = 386.6, L2 = 309.4 mm |
+| Actuator-output (small pulley) torque, belt 1 | 5.95 Nm cont / 6.32 Nm peak | **Estimate**: read from the torque sizing, re-run on `model/poise_arm.toml` (L1 = 386, L2 = 309 mm) each time the script runs |
 | Same, belt 2 | 1.54 / 1.56 Nm | **Estimate**, same run |
 | HTD 5M outside Ø = pitch Ø − 1.14 mm | | **Sourced**: Optibelt 305M25, 605M25, 245M9 pages |
 | Pulley groove-bottom Ø ≈ OD − 2 × 2.06 mm | | **Approximate** (belt tooth height); the pulley drawing governs |
@@ -57,7 +58,7 @@ which spins on **two 6803-2RS on a Ø17 stub fixed to link 2's elbow hub**. The 
 pulley, bolted to the wrist output** (load cell side).
 
 **Why the stub is on the link, not on the actuator.** With the small pulley's bearings on the same link that carries the
-other pulley, the belt tension is a closed force loop inside that link. Belt 1's 369 N hub load goes into link 1 and the
+other pulley, the belt tension is a closed force loop inside that link. Belt 1's 370 N hub load goes into link 1 and the
 **elbow joint bearings**, but not into the J2 gearbox's output bearings and not into the J1 bearings. Belt 2's 114 N goes
 into link 2 and the **wrist joint bearings**. Size the elbow and wrist joint bearings for these loads on top of the link
 loads.
@@ -74,17 +75,17 @@ teeth (root Ø ≈ 42.5 mm vs 32 mm bore) and the 24T keeps **3.5 mm** (32.9 vs 
 machine off the catalogue hub, bore through, and confirm the groove depth on the Optibelt drawing before cutting. The
 calculated loads are small, but the wall is the dimension to check first in CAD.
 
-Bearing check (calculated): each 6804 carries about **277 N** at peak (half the hub load × 1.5 for an off-centre belt
+Bearing check (calculated): each 6804 carries about **278 N** at peak (half the hub load × 1.5 for an off-centre belt
 plane and misalignment), against C0 = 2.32 kN, a static safety factor of **8.4**. Each 6803 carries about 86 N
-(C0/P = 14.8). The pulleys turn slowly relative to the stub, so fatigue life (thousands of millions of revolutions)
+(C0/P = 14.9). The pulleys turn slowly relative to the stub, so fatigue life (thousands of millions of revolutions)
 isn't a concern.
 
 ## 3. Ratios, rating and teeth in mesh
 
 Both belts are 2:1, the ratio the torque sizing used. Belt 1 at 30T and 25 mm wide is rated **15.6 Nm** at the small
-pulley (ContiTech HTD table at 100 rpm, from the sizing script) against 6.30 Nm peak: **2.47×**, above the 1.5 service
+pulley (ContiTech HTD table at 100 rpm, from the sizing script) against 6.32 Nm peak: **2.47×**, above the 1.5 service
 factor. At 15 mm wide it would be about 8.7 Nm, 1.39×, which fails, so **keep 25 mm**. Belt 2 at 24T and 9 mm: 3.34 Nm
-against 1.56 Nm, 2.14×. Teeth in mesh on the small pulleys: 14.4 and 11.5 (Gates: up to 15 teeth share the load, so
+against 1.56 Nm, 2.15×. Teeth in mesh on the small pulleys: 14.4 and 11.5 (Gates: up to 15 teeth share the load, so
 there's no derating).
 
 ## 4. Tension and tensioner
@@ -95,11 +96,11 @@ whichever way the torque acts:
 
 | | Belt 1 | Belt 2 |
 |---|---|---|
-| Effective pull at peak, Te = T / r | 264 N | 82 N |
+| Effective pull at peak, Te = T / r | 265 N | 81 N |
 | Installed tension per strand, Ti | **185 N** | **57 N** |
-| Tight side at peak | 317 N (71 % of the 447 N recommended working tension) | 98 N (61 % of 161 N) |
+| Tight side at peak | 318 N (71 % of the 447 N recommended working tension) | 98 N (61 % of 161 N) |
 | Slack side at peak | 53 N | 16 N |
-| Hub load (both pulleys) | 369 N | 114 N |
+| Hub load (both pulleys) | 370 N | 114 N |
 
 In a fixed-centre drive the sum of the two strand tensions stays about 2 Ti, so the hub load hardly changes with torque.
 
@@ -110,8 +111,8 @@ still slips on with the idler backed off.
 
 | | Belt 1 | Belt 2 |
 |---|---|---|
-| Belt stretch to reach Ti (at the sim's softer 8 kN/mm) | 0.92 mm | 0.64 mm |
-| Idler deflection needed | 16.6 to 21.6 mm | 13.2 to 18.2 mm |
+| Belt stretch to reach Ti (at the sim's softer 8 kN/mm) | 0.93 mm | 0.63 mm |
+| Idler deflection needed | 16.6 to 21.7 mm | 13.2 to 18.2 mm |
 | Slot travel (calc. max + 3 mm) | **25 mm** | **22 mm** |
 | Idler load at peak | 71 N | 23 N |
 | Idler | Ø40 × 27 mm aluminium sleeve on 2 × 6001-2RS | Ø32 × 11 mm sleeve on 1 × 6000-2RS |
@@ -136,26 +137,26 @@ the same formula as `TransmissionParams.belt_joint_stiffness()` in the force sim
 series (1/k_total = 1/k_strands + 1/k_mesh) that Gates doesn't publish for HTD, so **the Gates number is an upper
 bound** and the sim's 8 kN/mm guess (about half) is a reasonable working value.
 
-| | Sim baseline (20T→40T, 8 kN/mm) | This design, 8 kN/mm | This design, Gates cord 15.06 kN/mm |
+| | First sizing belts (20T→40T, 8 kN/mm) | This design, 8 kN/mm | This design, Gates cord 15.06 kN/mm |
 |---|---|---|---|
 | Elbow, belt only | 1,067 N m/rad | 2,365 | 4,453 |
 | Wrist, belt only | 486 | 681 | 1,283 |
 
 The bigger driven pulleys raise the belt stiffness at the elbow by **2.2× at the same EA** (stiffness grows with the pulley
 radius squared). The force sim found errors flat above about 0.5× its baseline belts, so this design sits well inside the
-flat region even if the mesh compliance halves the stiffness again. Rerunning the sim's baseline sweep with this design's
-spans and pulley radii (`--sim`, simulated with assumed parameters, not measured):
+flat region even if the mesh compliance halves the stiffness again. The force sim now takes this design's teeth, widths
+and link lengths from `model/poise_arm.toml`; its baseline scenario with the first sizing's belts and with this design
+(`--sim`, simulated with assumed parameters, not measured):
 
 | Case | Direct force PI, RMS / max error | Impedance | Admittance |
 |---|---|---|---|
-| Sim baseline | 0.04 / 0.12 N | 2.21 / 3.69 N | 0.24 / 0.39 N |
-| This design, 8 kN/mm | 0.04 / 0.12 N | 2.21 / 3.68 N | 0.24 / 0.36 N |
-| This design, 15.06 kN/mm | 0.04 / 0.11 N | 2.21 / 3.69 N | 0.24 / 0.35 N |
+| First sizing belts | 0.04 / 0.20 N | 2.17 / 3.62 N | 0.24 / 0.39 N |
+| This design, 8 kN/mm | 0.04 / 0.20 N | 2.17 / 3.62 N | 0.24 / 0.36 N |
+| This design, 15.06 kN/mm | 0.04 / 0.19 N | 2.18 / 3.63 N | 0.24 / 0.35 N |
 
-So the belts are not what limits force tracking in the model; the controller choice is. The sim's link lengths are still
-0.38 / 0.30 m; only the belt spans and pulley radii were changed for this check. **Recommended sim inputs** once this
-design is accepted: `belt_span = (0.3855, 0.3083)`, `driven_pulley_radius = (0.04775, 0.03820)`, keep
-`belt_ea_per_mm = 8000` until the test stand measures it.
+So the belts are not what limits force tracking in the model; the controller choice is. All three rows use the 386 / 309 mm
+link lengths and the moved masses (the max errors went from about 0.12 to 0.20 N for the PI controller with that change,
+not with the belts). The sim keeps `belt_ea_per_mm = 8000` until the test stand measures it.
 
 Belt wind-up at the peak joint torque (Gates upper-bound stiffness): **0.16° at the elbow, 0.14° at the wrist**. The
 output encoders see it; comparing them with the motor-side angle through the coupling below is how the test stand
@@ -235,7 +236,7 @@ Fusion mass once modelled.
 
 ## 9. What to do next
 
-1. Decide L1/L2: 1000 + 800 mm belts (reach 0.815 m, recommended) or 950 + 800 (0.79 m). Then update `link1`/`link2` in `model/poise_arm.toml` (still 0.38 / 0.30) and the sizing params, and regenerate the URDF.
+1. Decide L1/L2: 1000 + 800 mm belts (reach 0.815 m, recommended, now the baseline in `model/poise_arm.toml`) or 950 + 800 (0.79 m). To switch, change `link1` and `belt_teeth` there, the belt part numbers here, and re-run the scripts listed in [design-summary.md](design-summary.md).
 2. Model both drives in Fusion from the parameter table. Check the bore-out wall on the real Optibelt drawings.
 3. Size the elbow and wrist joint bearings including the belt hub loads above.
 4. On the test stand: set Ti by strand frequency, then measure joint stiffness (output encoder vs motor angle through the

@@ -7,16 +7,16 @@ Self-collision and link-to-wall collision are not checked.
 
 | Quantity | Value (calculated) |
 |---|---|
-| Straight-arm reach, turret axis to tip | 850 mm |
-| Max horizontal reach, any tool angle | 850 mm |
-| Tip height range, any tool angle | -650 to 950 mm |
-| Probe-down horizontal range (all heights) | -250 to 730 mm |
-| Probe-down height range | -650 to 560 mm |
-| Height with the widest probe-down band | -160 mm |
-| Probe-down band at that height (from turret axis) | 0 to 705 mm |
-| Probe-down footprint area at that height | 1.47 m² |
-| Footprint extent along the rail | -705 to 1345 mm |
-| Footprint extent out from the wall | up to 825 mm |
+| Straight-arm reach, turret axis to tip | 865 mm |
+| Max horizontal reach, any tool angle | 865 mm |
+| Tip height range, any tool angle | -755 to 875 mm |
+| Probe-down horizontal range (all heights) | -260 to 745 mm |
+| Probe-down height range | -755 to 480 mm |
+| Height with the widest probe-down band | -255 mm |
+| Probe-down band at that height (from turret axis) | 0 to 720 mm |
+| Probe-down footprint area at that height | 1.60 m² |
+| Footprint extent along the rail | -720 to 1360 mm |
+| Footprint extent out from the wall | up to 880 mm |
 
 Grid step 5 mm. Heights are above the rail axis; horizontal
 distances are from the turret (J0) axis. Joint limits used: rail 0 to 640 mm, turret -170 to 170 deg, shoulder -90 to 90 deg, elbow -150 to 150 deg, wrist -120 to 120 deg.

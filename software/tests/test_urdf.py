@@ -97,7 +97,7 @@ def _load_sizing():
 
 
 def test_parameter_file_matches_torque_sizing(params):
-    """model/poise_arm.toml copies the sizing estimates; fail if either side changes alone."""
+    """The torque sizing builds its arm parameters from model/poise_arm.toml: check it does."""
     sizing = _load_sizing().DEFAULT_PARAMS
     g = params.geometry
     sg = sizing["geometry"]
@@ -109,7 +109,9 @@ def test_parameter_file_matches_torque_sizing(params):
         assert (m.kg, m.body, m.at) == (kg, body, at), name
     for name, (kg, _radius) in sizing["base_masses"].items():
         assert by_name[name].kg == kg and by_name[name].body == "turret"
-    assert by_name["carriage_and_j0"].kg == sizing["carriage_and_j0_mass"]
+    assert params.total_mass(("carriage",)) == pytest.approx(sizing["carriage_and_j0_mass"])
+    b = sizing["belts"]
+    assert (b["center_distance_1"], b["center_distance_2"]) == (g.link1, g.link2)
     for joint, key in (("shoulder", "th1"), ("elbow", "q2"), ("wrist", "q3")):
         lo, hi, _ = sizing["pose_range_deg"][key]
         lim = g.limits[joint]
@@ -130,3 +132,21 @@ def test_parameter_file_matches_sim_assumptions(params):
     by_name = {m.name: m for m in params.masses}
     for el in sim.arm.masses:
         assert by_name[el.name].kg == pytest.approx(el.mass), el.name
+        assert by_name[el.name].at == pytest.approx(el.distance), el.name
+    assert sim.transmission.belt_span == (g.link1, g.link2)
+    assert sim.transmission.belt_width_mm == tuple(float(w) for w in params.belts["width_mm"])
+
+
+def test_link_masses_follow_link_length(params):
+    """Masses tagged "end" / "mid" in the toml sit at the end / middle of their link."""
+    g = params.geometry
+    assert params.mass("j3_drive_actuator_at_elbow").at == g.link1
+    assert params.mass("wrist_pulley_bearings_encoder").at == g.link2
+    assert params.mass("link1_structure_and_belt1").at == pytest.approx(g.link1 / 2)
+    assert params.mass("link1_structure_and_belt1").length == g.link1
+
+
+def test_belt_pulleys_from_teeth(params):
+    # HTD 5M: pitch radius = teeth x 5 mm / 2 pi
+    assert params.pulley_pitch_radius(0, "drive") == pytest.approx(30 * 0.005 / (2 * math.pi))
+    assert params.pulley_pitch_radius(1, "driven") == pytest.approx(48 * 0.005 / (2 * math.pi))

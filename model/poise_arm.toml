@@ -1,15 +1,23 @@
-# POISE arm parameters: the single source for the URDF, the 3D viewer and the
-# laptop-side kinematics/statics (software/src/poise/params.py loads this file).
+# POISE arm parameters: THE SINGLE SOURCE for the arm's geometry, joint limits,
+# belt drives and mass estimates. Everything below reads it:
+#   software/src/poise/params.py      -> kinematics, statics, URDF, 3D viewer, workspace study
+#   software/src/poise/sim/params.py  -> force-control simulation (arm + belt part)
+#   analysis/sizing/poise_sizing.py   -> joint torque sizing (geometry, masses, belts, pose range)
+#   analysis/belts/poise_belt_drives.py -> belt drives (teeth, widths, centre distances)
+#   analysis/rail/poise_rail.py       -> rail loads (carriage masses, J0/J1 position on the carriage)
+# Change a number here, then re-run those scripts (docs/design-summary.md lists the commands).
 #
 # EVERY NUMBER HERE IS A PLACEHOLDER until it comes out of the Fusion CAD.
 # Each value is tagged:
-#   [estimate]  copied from the torque-sizing estimates (analysis/sizing/poise_sizing.py,
-#               DEFAULT_PARAMS); a test keeps the two in step
-#   [assumed]   picked for this model only, no source; replace from CAD
+#   [estimate]   early estimate from the torque sizing (docs/torque-sizing.md)
+#   [calculated] derived from catalogue parts by one of the scripts named in the tag
+#   [sourced]    catalogue value, source named in the tag
+#   [assumed]    picked for this model only, no source; replace from CAD
 #
 # Units: metres, kilograms, degrees (converted to radians on load).
 # Frames follow software/src/poise/geometry.py: x along the rail, y out of the
-# wall, z up; origin on the rail axis at the rail's home position.
+# wall, z up. Origin: centre of the four rail-block pattern, on the blocks' top
+# face, at the rail's home position (the frame analysis/rail/poise_rail.py uses).
 
 [meta]
 name = "poise"
@@ -17,44 +25,74 @@ status = "placeholder"
 note = "Dimensions and masses are estimates or assumptions, not CAD. Do not quote them as specs."
 
 [geometry]
-link1 = 0.38            # [estimate] J1 axis to J2 axis (sizing L1)
-link2 = 0.30            # [estimate] J2 axis to J3 axis (sizing L2)
+link1 = 0.386           # [calculated] J1 axis to J2 axis = belt 1 centre distance, 1000-5M belt on 30T/60T (analysis/belts, 386.3 mm)
+link2 = 0.309           # [calculated] J2 axis to J3 axis = belt 2 centre distance, 800-5M belt on 24T/48T (analysis/belts, 308.9 mm)
 tool = 0.12             # [estimate] J3 axis to tool tip: load cell + holder + probe (sizing L_tool)
 shoulder_offset = 0.05  # [estimate] J1 axis forward of the J0 axis (sizing j0_to_j1_offset)
 shoulder_height = 0.10  # [assumed] J1 axis above the turret base
-turret_offset_y = 0.12  # [assumed] J0 axis distance out from the rail axis
-turret_offset_z = 0.05  # [assumed] turret base height above the rail axis
+turret_offset_y = 0.16  # [assumed] J0 axis out from the block face (docs/rail-and-carriage.md section 5)
+turret_offset_z = -0.04 # [assumed] turret base below the block-pattern centre: J0 sits on a shelf under
+                        # the blocks, and J1 ends up 0.06 m above the block centre (rail doc section 5)
 
 [limits]
 # [lower, upper]. Rail in metres, rotary joints in degrees.
-rail = [0.0, 0.64]          # [estimate] 1000 mm rails, see docs/rail-and-carriage.md
+rail = [0.0, 0.64]          # [calculated] carriage travel on 1000 mm rails (analysis/rail: 1.0 m - 0.30 m carriage - 2 x 0.03 m ends)
 turret = [-170.0, 170.0]    # [assumed] leaves room for a hard stop and cable wrap
-shoulder = [-90.0, 90.0]    # [estimate] sizing pose range th1
+shoulder = [-90.0, 90.0]    # [estimate] sizing pose range th1 (the sizing sweeps these limits in 5 deg steps)
 elbow = [-150.0, 150.0]     # [estimate] sizing pose range q2
 wrist = [-120.0, 120.0]     # [estimate] sizing pose range q3
 
 [belts]
-# Tooth counts on the J2 and J3 belt drives (sizing: 20T -> 40T on both).
-drive2_teeth = 20           # [estimate]
-driven2_teeth = 40          # [estimate]
-drive3_teeth = 20           # [estimate]
-driven3_teeth = 40          # [estimate]
+# HTD 5M belt drives (docs/belt-drives.md). Belt 1 = shoulder -> elbow (J2),
+# belt 2 = elbow -> wrist (J3). Both 2:1. Proposed, not built.
+drive2_teeth = 30           # Optibelt ZRS 305M25: grew from the sizing's 20T so 2x 6804-2RS fit inside
+driven2_teeth = 60          # Optibelt ZRS 605M25
+drive3_teeth = 24           # Optibelt ZRS 245M9: room for 2x 6803-2RS
+driven3_teeth = 48          # Optibelt ZRS 485M9
+width_mm = [25, 9]          # belt 1, belt 2. 25 mm: 15 mm fails the rating at 30T (analysis/belts)
+belt_teeth = [200, 160]     # stock belts Gates 1000-5M-25 and 800-5M-09 (pitch length = teeth x 5 mm);
+                            # these set link1/link2 above
 wrist_drive_on_link1 = true # J3 actuator body fixed to link 1 at the elbow (agreed concept)
 
 # ---------------------------------------------------------------------------
 # Masses. Each element sits on one body and has a simple shape used for its
 # inertia. `at` is the distance of its centre along the body from the body's
-# proximal joint (link1 from J1, link2 from J2, tool from J3). For carriage and
-# turret, `at` is measured from the J0 axis along the arm direction.
+# proximal joint (link1 from J1, link2 from J2, tool from J3); "end" and "mid"
+# mean the body's full or half length, so they follow a link-length change.
+# For carriage and turret, `at` is measured from the J0 axis along the arm
+# direction (the rail script keeps its own 3D positions for the carriage parts).
 # Shapes: "rod" (slender, along the body, length = `length`),
 #         "cylinder" (axis along the joint axes, radius + length),
 #         "point" (no own inertia).
 # ---------------------------------------------------------------------------
 
+# Carriage parts: names match carriage_masses in analysis/rail/poise_rail.py.
+# Together 4.2 kg; the first torque sizing used 2.5 kg for all of them.
 [[mass]]
-name = "carriage_and_j0"            # carriage plate, J0 actuator, rail bearing blocks
+name = "carriage_plate_6mm_al"
 body = "carriage"
-kg = 2.5                            # [estimate] sizing carriage_and_j0_mass
+kg = 1.5                            # [estimate] 6 mm 6061, about 300 x 300 mm (rail doc)
+at = 0.0
+shape = "point"
+
+[[mass]]
+name = "j0_shelf_and_gussets"
+body = "carriage"
+kg = 0.6                            # [estimate] (rail doc)
+at = 0.0
+shape = "point"
+
+[[mass]]
+name = "j0_actuator"
+body = "carriage"
+kg = 0.9                            # [estimate] M8325s + 15:1, stator on the carriage (rail doc)
+at = 0.0
+shape = "point"
+
+[[mass]]
+name = "rail_blocks_4x_hgh20ca"
+body = "carriage"
+kg = 1.2                            # [sourced] 4 x 0.30 kg, HIWIN HGH20CA data (rail doc)
 at = 0.0
 shape = "point"
 
@@ -83,15 +121,15 @@ shape = "point"
 name = "link1_structure_and_belt1"
 body = "link1"
 kg = 0.50                           # [estimate]
-at = 0.19
+at = "mid"
 shape = "rod"
-length = 0.38
+length = "end"
 
 [[mass]]
 name = "j3_drive_actuator_at_elbow"
 body = "link1"
 kg = 0.70                           # [estimate]
-at = 0.38
+at = "end"
 shape = "cylinder"
 radius = 0.045                      # [assumed] GL80-class outrunner + 10:1 cycloidal
 length = 0.06                       # [assumed]
@@ -100,22 +138,22 @@ length = 0.06                       # [assumed]
 name = "elbow_pulleys_bearings_encoder"
 body = "link1"
 kg = 0.30                           # [estimate]
-at = 0.38
+at = "end"
 shape = "point"
 
 [[mass]]
 name = "link2_structure_and_belt2"
 body = "link2"
 kg = 0.35                           # [estimate]
-at = 0.15
+at = "mid"
 shape = "rod"
-length = 0.30
+length = "end"
 
 [[mass]]
 name = "wrist_pulley_bearings_encoder"
 body = "link2"
 kg = 0.20                           # [estimate]
-at = 0.30
+at = "end"
 shape = "point"
 
 [[mass]]
@@ -141,8 +179,6 @@ link_width = 0.035                        # along the joint axis
 link_depth = 0.045                        # in the arm plane, across the link
 elbow_actuator_radius = 0.045
 elbow_actuator_length = 0.06
-pulley_radius_drive = 0.016               # 20T HTD 5M pitch radius is 15.9 mm (calculated)
-pulley_radius_driven = 0.032              # 40T HTD 5M pitch radius is 31.8 mm (calculated)
-belt_width = [0.025, 0.009]               # belt 1, belt 2 (sizing)
+# Pulley radii and belt widths in the viewer come from [belts] above.
 load_cell_size = [0.03, 0.04, 0.03]
 probe_radius = 0.018

@@ -20,10 +20,10 @@
         "c0_n": 2320,
         "source": "rs_61804"
       },
-      "torque_cont": 5.94,
-      "torque_peak": 6.3,
+      "torque_cont": 5.945686876618339,
+      "torque_peak": 6.31711600180888,
       "idler_od": 40.0,
-      "target_center": 380.0
+      "model_center": 386.0
     },
     {
       "key": "belt2",
@@ -45,10 +45,10 @@
         "c0_n": 1270,
         "source": "rs_61803"
       },
-      "torque_cont": 1.54,
-      "torque_peak": 1.56,
+      "torque_cont": 1.5433500013539714,
+      "torque_peak": 1.5556000013605045,
       "idler_od": 32.0,
-      "target_center": 300.0
+      "model_center": 309.0
     }
   ],
   "csp_gates_n_per_mm": 15060.907831196968,

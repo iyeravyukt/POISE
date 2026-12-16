@@ -1,5 +1,5 @@
 {
-  "_note": "Estimates for early sizing. Arm masses come from analysis/sizing/poise_sizing.py.",
+  "_note": "Estimates for early sizing. Arm and carriage masses come from model/poise_arm.toml.",
   "layout": {
     "block_spacing_x": 0.2,
     "rail_spacing_z": 0.18,

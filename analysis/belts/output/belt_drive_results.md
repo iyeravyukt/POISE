@@ -15,34 +15,35 @@
 | Belt pitch length (mm) | 1000 | 800 |
 | Centre distance, belt alone (mm) | 386.76 | 309.41 |
 | Nominal centre distance with idler (mm) | 386.26 | 308.91 |
+| Link length in model/poise_arm.toml (mm) | 386.0 | 309.0 |
 | Free span (mm) | 385.5 | 308.3 |
 | Wrap on small pulley (deg) | 172.9 | 172.9 |
 | Teeth in mesh, small pulley | 14.4 | 11.5 |
 | Catalogue rating at small pulley (Nm) | 15.59 | 3.34 |
-| Rating / peak torque (need >= 1.5) | 2.47 | 2.14 |
+| Rating / peak torque (need >= 1.5) | 2.47 | 2.15 |
 | Effective pull, continuous (N) | 249 | 81 |
-| Effective pull, peak (N) | 264 | 82 |
+| Effective pull, peak (N) | 265 | 81 |
 | Installed tension per strand Ti (N) | 185 | 57 |
-| Tight side at peak (N) | 317 | 98 |
+| Tight side at peak (N) | 318 | 98 |
 | Slack side at peak (N) | 53 | 16 |
 | Recommended working tension (N) | 447 | 161 |
 | Tight side / working tension | 0.71 | 0.61 |
-| Hub load, installed (N) | 369 | 114 |
-| Hub load, at peak (N) | 369 | 114 |
-| Belt elongation to reach Ti (mm) | 0.92 | 0.64 |
+| Hub load, installed (N) | 370 | 114 |
+| Hub load, at peak (N) | 370 | 114 |
+| Belt elongation to reach Ti (mm) | 0.93 | 0.63 |
 | Idler deflection, min (mm) | 16.6 | 13.2 |
-| Idler deflection, max (mm) | 21.6 | 18.2 |
+| Idler deflection, max (mm) | 21.7 | 18.2 |
 | Idler load at peak (N) | 71 | 23 |
-| Load per small-pulley bearing, x1.5 (N) | 277 | 86 |
-| Bearing static safety C0/P | 8.4 | 14.8 |
-| Bearing L10 (million rev) | 3085 | 13298 |
+| Load per small-pulley bearing, x1.5 (N) | 278 | 85 |
+| Bearing static safety C0/P | 8.4 | 14.9 |
+| Bearing L10 (million rev) | 3060 | 13411 |
 | Wall under teeth when bored for bearings (mm) | 5.24 | 3.47 |
 | Linear belt stiffness, both strands (N/mm) | 1953 | 879 |
 | Belt stiffness at the joint (N m/rad) | 4453 | 1283 |
 | Gearbox stiffness seen at the joint (N m/rad, sim's guess) | 12000 | 6000 |
 | Belt + gearbox at the joint (N m/rad) | 3248 | 1057 |
-| Peak joint torque (Nm) | 12.60 | 3.12 |
-| Belt wind-up at peak joint torque (deg) | 0.162 | 0.139 |
+| Peak joint torque (Nm) | 12.63 | 3.11 |
+| Belt wind-up at peak joint torque (deg) | 0.163 | 0.139 |
 
 Belt stiffness uses the Gates cord value 15061 N per unit strain per mm width and leaves out tooth/mesh compliance, so it is an upper bound.
 Pre-tension: Ti = Te/2 + 0.20 Te at peak (slack side stays at 20% of Te whichever way the torque acts).
@@ -60,20 +61,20 @@ k2 = 0.500, k3 = 0.500. joint = M @ actuator, order (rail, turret, shoulder, elb
 ```
 
 Shoulder actuator +10° with the other actuators held: shoulder +10.00°, elbow -5.00°, wrist +2.50°.
-Holding 12.60 Nm at the elbow and 3.12 Nm at the wrist needs actuator torques shoulder -5.52, elbow drive +5.52, wrist drive +1.56 Nm (tau_act = M^T tau_joint).
+Holding 12.63 Nm at the elbow and 3.11 Nm at the wrist needs actuator torques shoulder -5.54, elbow drive +5.54, wrist drive +1.56 Nm (tau_act = M^T tau_joint).
 
 ## Force-control sim check (SIMULATION, assumed parameters)
 
 | Case | Controller | Belt k elbow (N m/rad) | Belt k wrist (N m/rad) | RMS err (N) | Max err (N) |
 |---|---|---|---|---|---|
-| sim baseline (40T driven, EA 8 kN/mm) | force_pi | 1067 | 486 | 0.04 | 0.12 |
-| sim baseline (40T driven, EA 8 kN/mm) | impedance | 1067 | 486 | 2.21 | 3.69 |
-| sim baseline (40T driven, EA 8 kN/mm) | admittance | 1067 | 486 | 0.24 | 0.39 |
-| this design, EA 8 kN/mm (sim's guess) | force_pi | 2365 | 681 | 0.04 | 0.12 |
-| this design, EA 8 kN/mm (sim's guess) | impedance | 2365 | 681 | 2.21 | 3.68 |
+| first sizing belts (40T driven, EA 8 kN/mm) | force_pi | 1067 | 486 | 0.04 | 0.20 |
+| first sizing belts (40T driven, EA 8 kN/mm) | impedance | 1067 | 486 | 2.17 | 3.62 |
+| first sizing belts (40T driven, EA 8 kN/mm) | admittance | 1067 | 486 | 0.24 | 0.39 |
+| this design, EA 8 kN/mm (sim's guess) | force_pi | 2365 | 681 | 0.04 | 0.20 |
+| this design, EA 8 kN/mm (sim's guess) | impedance | 2365 | 681 | 2.17 | 3.62 |
 | this design, EA 8 kN/mm (sim's guess) | admittance | 2365 | 681 | 0.24 | 0.36 |
-| this design, EA 15.06 kN/mm (Gates cord) | force_pi | 4453 | 1283 | 0.04 | 0.11 |
-| this design, EA 15.06 kN/mm (Gates cord) | impedance | 4453 | 1283 | 2.21 | 3.69 |
+| this design, EA 15.06 kN/mm (Gates cord) | force_pi | 4453 | 1283 | 0.04 | 0.19 |
+| this design, EA 15.06 kN/mm (Gates cord) | impedance | 4453 | 1283 | 2.18 | 3.63 |
 | this design, EA 15.06 kN/mm (Gates cord) | admittance | 4453 | 1283 | 0.24 | 0.35 |
 
 ## Sources

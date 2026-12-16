@@ -38,16 +38,20 @@ Keeping the heavy motors near the base makes the moving arm lighter, faster and 
 
 ### Specifications
 
-| Parameter | Target | Measured |
+Targets are the current **proposed** baseline: calculated from estimated masses or assumed, not measured. Each one is
+traced to its source in [`docs/design-summary.md`](docs/design-summary.md). The Measured column stays empty until the
+hardware exists.
+
+| Parameter | Target (proposed) | Measured |
 |---|---|---|
-| Reach | TBD | TBD |
-| Rail travel | TBD | TBD |
-| Payload | TBD | TBD |
-| Gear ratio per joint | TBD | TBD |
-| Peak joint torque | TBD | TBD |
-| Tip force range | TBD | TBD |
-| Force-tracking error | TBD | TBD |
-| Total mass (moving arm) | TBD | TBD |
+| Reach | 0.815 m from the shoulder, 0.865 m from the turret axis (calculated) | |
+| Rail travel | 0.64 m on 1 m rails (calculated) | |
+| Payload | 1 kg tool: load cell, holder, probe (assumed) | |
+| Gear ratio per joint | 15:1 cycloidal on J0, J1, J2; 10:1 on J3; 2:1 belts to J2 and J3 | |
+| Peak joint torque | 29.1 N·m at J1 (calculated) | |
+| Tip force range | up to 20 N (design assumption) | |
+| Force-tracking error | not set; simulation only so far | |
+| Total mass (moving arm) | 5.65 kg arm and turret actuators, 9.85 kg on the rail (estimated) | |
 
 ---
 

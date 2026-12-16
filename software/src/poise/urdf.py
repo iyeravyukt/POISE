@@ -92,7 +92,7 @@ def _element_inertia(m: MassSpec, cross: tuple[float, float]) -> np.ndarray:
 def _element_position(m: MassSpec, p: ArmParams) -> np.ndarray:
     """Centre of one element in its body's URDF frame."""
     if m.body == "carriage":
-        # Carriage frame sits on the rail axis; `at` is from the J0 axis.
+        # Carriage frame sits at the world origin (block-pattern centre); `at` is from the J0 axis.
         g = p.geometry
         return np.array([0.0, g.turret_offset_y + m.at, g.turret_offset_z])
     return np.array([0.0, m.at, 0.0])
@@ -300,10 +300,12 @@ def build_urdf(p: ArmParams) -> ET.Element:
     # --- links 1 and 2 ---------------------------------------------------------
     w, d = v["link_width"], v["link_depth"]
     belt_gap = 0.004
-    r_drive, r_driven = v["pulley_radius_drive"], v["pulley_radius_driven"]
+    belt_width = p.belt_widths_m()
 
     def add_belt(link, idx, length, side):
-        bw = v["belt_width"][idx]
+        bw = belt_width[idx]
+        r_drive = p.pulley_pitch_radius(idx, "drive")
+        r_driven = p.pulley_pitch_radius(idx, "driven")
         bx = side * (w / 2 + belt_gap + bw / 2)
         # Two straight strands between a drive pulley at 0 and a driven pulley at `length`.
         for strand, sgn in (("upper", 1), ("lower", -1)):
@@ -328,7 +330,8 @@ def build_urdf(p: ArmParams) -> ET.Element:
         )
 
     def add_driven_pulley(link, idx, side):
-        bw = v["belt_width"][idx]
+        bw = belt_width[idx]
+        r_driven = p.pulley_pitch_radius(idx, "driven")
         bx = side * (w / 2 + belt_gap + bw / 2)
         _visual(
             link,
@@ -344,7 +347,7 @@ def build_urdf(p: ArmParams) -> ET.Element:
         link1, "link1_structure", ("box", (w, g.link1, d)), "structure", xyz=(0, g.link1 / 2, 0)
     )
     add_belt(link1, 0, g.link1, side=-1)  # belt 1 on the J2-drive side (-x)
-    ex = w / 2 + belt_gap + v["belt_width"][1] + 0.006 + v["elbow_actuator_length"] / 2
+    ex = w / 2 + belt_gap + belt_width[1] + 0.006 + v["elbow_actuator_length"] / 2
     _visual(
         link1,
         "j3_drive_actuator",

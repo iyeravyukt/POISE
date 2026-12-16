@@ -1,9 +1,9 @@
 """Simulation parameters for the planar force-control model.
 
 EVERY NUMBER IN `assumed_parameters()` IS AN ASSUMPTION, NOT A MEASUREMENT.
-They come from the early torque-sizing estimates (analysis/sizing/), datasheet
-ballparks and round guesses. Replace them with CAD masses, datasheet values and
-test-stand measurements (belt stiffness, gearbox stiffness, backlash,
+The arm and belt geometry and masses come from model/poise_arm.toml (estimates);
+the rest are datasheet ballparks and round guesses. Replace them with CAD masses,
+datasheet values and test-stand measurements (belt stiffness, gearbox stiffness, backlash,
 friction) as they become available, then rerun the study.
 
 The model is the vertical plane that J1 (shoulder), J2 (elbow) and J3 (wrist)
@@ -153,40 +153,57 @@ class SimParams:
         return replace(self, transmission=replace(self.transmission, belt_stiffness_scale=scale))
 
 
-def _rod(name: str, body: int, length: float, mass: float) -> MassElement:
-    return MassElement(name, body, length / 2, mass, mass * length**2 / 12)
+# Own rotational inertia of the lumped (non-rod) elements about their CoM, kg m^2.
+# ASSUMED (rough cylinder/point guesses); the masses and positions come from the model.
+_LUMP_INERTIA = {
+    "j3_drive_actuator_at_elbow": 4e-4,
+    "elbow_pulleys_bearings_encoder": 1e-4,
+    "wrist_pulley_bearings_encoder": 5e-5,
+    "tool_loadcell_holder_wand": 2e-3,
+}
+_BODY_INDEX = {"link1": 0, "link2": 1, "tool": 2}
 
 
-def assumed_parameters() -> SimParams:
-    """Baseline ASSUMED parameters. See docs/force-control-design.md, table 1."""
-    l1, l2, lt = 0.38, 0.30, 0.12  # analysis/sizing/output/params_used.json
-    arm = ArmParams(
-        link_lengths=(l1, l2, lt),
-        masses=(
-            # Same estimates as the torque sizing (params_used.json), not CAD.
-            _rod("link1_structure_and_belt1", 0, l1, 0.5),
-            MassElement("j3_drive_actuator_at_elbow", 0, l1, 0.7, 4e-4),
-            MassElement("elbow_pulleys_bearings_encoder", 0, l1, 0.3, 1e-4),
-            _rod("link2_structure_and_belt2", 1, l2, 0.35),
-            MassElement("wrist_pulley_bearings_encoder", 1, l2, 0.2, 5e-5),
-            MassElement("tool_loadcell_holder_wand", 2, 0.07, 1.0, 2e-3),
-        ),
-    )
-    htd5m_pitch = 5e-3
-    r_driven = 40 * htd5m_pitch / (2 * math.pi)  # 40T driven pulleys (torque sizing)
+def assumed_parameters(model_path=None) -> SimParams:
+    """Baseline ASSUMED parameters. See docs/force-control-design.md, table 1.
+
+    Link lengths, masses, belt teeth, belt widths and belt spans come from the shared
+    arm model (model/poise_arm.toml via poise.params), so the sim, the URDF and the
+    torque sizing describe the same arm. The rest is set here.
+    """
+    from poise.params import load_arm_params
+
+    model = load_arm_params(model_path)
+    g = model.geometry
+    l1, l2, lt = g.link1, g.link2, g.tool
+    elements = []
+    for m in model.masses:
+        if m.body not in _BODY_INDEX:
+            continue  # carriage and turret do not move in the sim plane
+        body = _BODY_INDEX[m.body]
+        if m.shape == "rod":
+            elements.append(MassElement(m.name, body, m.at, m.kg, m.kg * m.length**2 / 12))
+        else:
+            elements.append(MassElement(m.name, body, m.at, m.kg, _LUMP_INERTIA.get(m.name, 0.0)))
+    arm = ArmParams(link_lengths=(l1, l2, lt), masses=tuple(elements))
     transmission = TransmissionParams(
-        belt_ratio=(0.5, 0.5),  # 20T -> 40T on both belts
+        belt_ratio=(model.coupling.k2, model.coupling.k3),  # drive / driven teeth (0.5 = 2:1)
         rotor_inertia=(1e-4, 1e-4, 5e-5),  # M8325s ~1e-4 (sizing estimate); GL80 guessed
         gear_ratio=(15.0, 15.0, 10.0),
         # Torsional stiffness of a hobby-built cycloidal is unknown until tested.
         # Guess: a few thousand N m/rad, about 1/10 of a commercial unit this size.
         gearbox_stiffness=(3000.0, 3000.0, 1500.0),
         gearbox_backlash=(5 * ARCMIN, 5 * ARCMIN, 8 * ARCMIN),
-        # Rubber HTD belt with glass cord: EA guessed at 8 kN per mm width.
+        # Rubber HTD belt with glass cord: EA guessed at 8 kN per mm width. Gates lists
+        # 15.06 kN/mm for the cord alone (docs/belt-drives.md); 8 kN/mm leaves room for
+        # tooth/mesh compliance until the test stand measures it.
         belt_ea_per_mm=8000.0,
-        belt_width_mm=(25.0, 9.0),
+        belt_width_mm=tuple(float(w) for w in model.belts["width_mm"]),
         belt_span=(l1, l2),
-        driven_pulley_radius=(r_driven, r_driven),
+        driven_pulley_radius=(
+            model.pulley_pitch_radius(0, "driven"),
+            model.pulley_pitch_radius(1, "driven"),
+        ),
         coulomb_friction=(0.4, 0.4, 0.2),
         viscous_friction=(0.05, 0.05, 0.02),
         torque_limit=(40.0, 40.0, 12.0),
