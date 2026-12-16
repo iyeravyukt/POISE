@@ -4,7 +4,7 @@
 > [`analysis/sizing/poise_sizing.py`](../analysis/sizing/poise_sizing.py) from **estimated** masses and
 > dimensions. Nothing has been built or measured. Motor and belt figures are taken from the seller and
 > catalogue pages linked at the bottom; where a number is derived (for example Kt × current) it says so.
-> Re-run the script whenever a mass or length changes, and replace the estimates with Fusion mass
+> Re-run the script whenever a mass or length changes, and replace the estimates with CAD mass
 > properties as soon as the CAD exists.
 >
 > **Inputs now come from [`model/poise_arm.toml`](../model/poise_arm.toml)** (geometry, masses, belt teeth, pose
@@ -160,7 +160,7 @@ Other belt notes:
 
 ## 6. What to do next
 
-1. Model the arm in Fusion and replace the masses above with Fusion's mass properties (`--params` JSON file). Re-run.
+1. Model the arm in SolidWorks and replace the masses above with its mass properties (`--params` JSON file). Re-run.
 2. Decide the real contact force target (it drives J0, J1 and belt 1 more than anything else).
 3. Check stock for the M8325s before the January order, and fold this selection into the BOM (motors are still TBD there).
 4. Design the 15:1 cycloidal around the M8325s (15 lobes, 16 pins) and run the disc FEA at the 29.1 Nm peak with a margin

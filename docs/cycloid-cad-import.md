@@ -1,22 +1,52 @@
-# Getting a cycloidal disc into Fusion
+# Getting a cycloidal disc into CAD (SolidWorks, or Fusion)
 
-The design tool ([`tools/cycloid/`](../tools/cycloid/)) writes each disc in three forms. Use whichever is
-easiest; all three are in millimetres unless the file name says otherwise.
+The design tool ([`tools/cycloid/`](../tools/cycloid/)) writes each disc in three forms. All are in millimetres
+unless the file name says otherwise.
 
 | File | Best for |
 |---|---|
-| `disc1.dxf`, `disc2.dxf` | Quickest. One closed spline plus the output holes and bore. |
-| `disc1_profile_mm.csv` + `disc1_circles_mm.csv` | The included Fusion script, which can also extrude the disc. |
+| `disc1.dxf`, `disc2.dxf` | **SolidWorks** (and the quickest route in Fusion). One closed spline plus the output holes and bore. |
+| `disc1_profile_mm.csv` + `disc1_circles_mm.csv` | The Fusion import script, which can also extrude the disc. |
 | `disc1_profile_cm.csv` | Fusion's own sample script *ImportSplineCSV*, which reads values in centimetres. |
 | `housing_layout.dxf` | Ring pin and output pin positions, with disc 1 drawn in place for reference. |
 
-Ready-made files for the two candidate stages are in
-[`tools/cycloid/designs/`](../tools/cycloid/designs/). To make new ones, see
-[`tools/cycloid/README.md`](../tools/cycloid/README.md).
+Ready-made files for the candidate stages are in [`tools/cycloid/designs/`](../tools/cycloid/designs/). To make new
+ones, see [`tools/cycloid/README.md`](../tools/cycloid/README.md). The project's CAD is in SolidWorks
+([cad-plan.md](cad-plan.md)); the Fusion options are kept below for anyone using Fusion.
 
 ---
 
-## Option A: Insert DXF (recommended)
+## SolidWorks: import the DXF into the part
+
+> **Not yet tried in SolidWorks.** These are the standard DXF/DWG import steps; day 1 of the CAD plan tries them
+> with the Rev B disc. Note anything that differs in the build log.
+
+1. Make the disc part from the POISE part template (MMGS units) and link `cad/solidworks/equations/act15.txt` (or
+   `act10.txt`) so `disc_t` exists.
+2. *File → Open*, set the file type to DXF, pick `disc1.dxf`. In the **DXF/DWG Import** wizard choose
+   **Import to existing part** (or *Import to a new part as 2D sketch*), units **Millimeters**, and keep the layers.
+   Place it on the Front plane with the origin at the disc centre.
+3. You get one sketch with the layers `DISC_PROFILE` (closed spline), `OUTPUT_HOLES` (pin + 2e), `BORE` and
+   `CONSTRUCTION` (output pin circle; make it construction geometry).
+4. **Extruded Boss** the region between the spline and the holes to `= "disc_t"`, mid-plane.
+5. Check with *Tools → Evaluate → Measure* across two opposite lobe tips: it should match "Disc outer diameter" in
+   the design's `report.md`.
+6. For the drawing, the profile is a **basic** shape: put *PROFILE PER DISC1.DXF REV B* in a note and control it with
+   a profile tolerance ([drawings-and-gdt.md](drawings-and-gdt.md#3-act15-parts-datums-and-gdt)).
+
+The splines are fixed geometry, not driven by global variables: when the cycloid design changes, re-run the tool and
+re-import (keep the import as the disc's first sketch so you can replace it). Disc 2: if the report says "Disc 2 =
+disc 1 flipped 180 deg: yes", insert a second instance of disc 1 turned 180° instead of making another part.
+
+For the housing, import `housing_layout.dxf` into a layout sketch the same way. Its origin is the input axis. Layer
+`RING_PINS` gives the pin bores, `OUTPUT_PINS` the output pin positions, and `REFERENCE_DISC` shows disc 1 in its
+assembled position at crank angle 0 (disc centre at x = +e).
+
+---
+
+## Fusion
+
+### Option A: Insert DXF (recommended)
 
 1. In the **Design** workspace, choose **Insert → Insert DXF**.
 2. **Plane/Sketch:** pick the XY plane (or the face you want the disc on).
@@ -38,7 +68,7 @@ For the housing, insert `housing_layout.dxf` the same way. Its origin is the inp
 `RING_PINS` gives the pin bores, `OUTPUT_PINS` the output pin positions on the output flange, and
 `REFERENCE_DISC` shows disc 1 in its assembled position at crank angle 0 (disc centre at x = +e).
 
-## Option B: the POISE import script (sketch + optional extrude)
+### Option B: the POISE import script (sketch + optional extrude)
 
 The script lives in [`tools/cycloid/fusion/ImportCycloidCSV/`](../tools/cycloid/fusion/ImportCycloidCSV/).
 
@@ -53,7 +83,7 @@ The script lives in [`tools/cycloid/fusion/ImportCycloidCSV/`](../tools/cycloid/
 > message box shows the traceback; note it in the build log so the script can be fixed. Option A does not
 > depend on it.
 
-## Option C: Fusion's stock ImportSplineCSV sample
+### Option C: Fusion's stock ImportSplineCSV sample
 
 Fusion ships a sample script that reads `x, y, z` lines. The original version reads them as
 **centimetres** (Fusion's internal unit), which is why the tool also writes `*_profile_cm.csv`. Some newer
@@ -68,7 +98,7 @@ it by adding a short line or by editing the spline's end points.
 - **Parametric changes.** These are dumb splines, not parametric sketches. When a parameter changes,
   re-run the tool and re-insert. Keep the disc in its own component so swapping it is easy.
 - **Clearance is already in the profile** if `pin_radius_mod` or `pin_circle_mod` is non-zero. Do not
-  offset the spline again in Fusion.
+  offset the spline again in the CAD.
 - **Machining.** The report's "Cutter fits profile valleys" check tells you if your end mill can follow the
   valleys. For a water-jet or laser, the DXF can go straight to the cutter's software.
 - **3D printing a test disc.** Fine for checking fit and motion. Expect a PLA disc to deflect far more than

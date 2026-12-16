@@ -104,4 +104,4 @@ Generated 2026-12-16 by `tools/cycloid` (POISE). Overall: **PASS**.
 ![contact_stress](contact_stress.svg)
 ![forces_vs_crank](forces_vs_crank.svg)
 
-See `docs/cycloidal-design.md` for the equations and sources, and `docs/fusion-cycloid-import.md` for getting the files into Fusion.
+See `docs/cycloidal-design.md` for the equations and sources, and `docs/cycloid-cad-import.md` for getting the files into SolidWorks (or Fusion).

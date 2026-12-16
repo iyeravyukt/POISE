@@ -2,7 +2,7 @@
 
 The POISE arm as a robot description: one parameter file, a URDF generated from it, and a browser viewer.
 
-> **Placeholder model.** Geometry is boxes and cylinders. Every dimension and mass in `poise_arm.toml` is tagged `[estimate]` (torque-sizing estimates), `[calculated]` (from catalogue parts, e.g. link lengths from the stock belts), `[sourced]` or `[assumed]` (picked for this model, no source). None of it is CAD, and none of it should be quoted as a spec. Replace values from Fusion as the design firms up.
+> **Placeholder model.** Geometry is boxes and cylinders. Every dimension and mass in `poise_arm.toml` is tagged `[estimate]` (torque-sizing estimates), `[calculated]` (from catalogue parts, e.g. link lengths from the stock belts), `[sourced]` or `[assumed]` (picked for this model, no source). None of it is CAD, and none of it should be quoted as a spec. Replace values from the SolidWorks CAD as the design firms up.
 
 | File | What it is |
 |---|---|

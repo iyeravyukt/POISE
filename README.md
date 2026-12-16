@@ -21,7 +21,7 @@ POISE is a robotic arm designed and built from scratch to do one thing well: tou
 | **End effector** | Fixed tool holder behind the load cell (no gripper) |
 | **Safety** | Hardware emergency stop that cuts motor power |
 | **Control** | C++ firmware on a microcontroller; laptop-side kinematics, motion planning and force control over USB |
-| **CAD** | Autodesk Fusion |
+| **CAD** | SolidWorks: part drawings with GD&T to ASME Y14.5 ([plan](docs/cad-plan.md)) |
 
 ### Architecture
 
@@ -101,12 +101,12 @@ Detailed plan with exit criteria: [roadmap](docs/roadmap.md). Progress is record
 ## Repository layout
 
 ```
-cad/          Fusion exports: STEP, STL and PDF drawings (Git LFS)
+cad/          SolidWorks files and exports (Git LFS), PDF drawings, global-variable files from the CSVs
 firmware/     C++ microcontroller firmware (PlatformIO)
 software/     Laptop-side kinematics, motion planning and force control
 model/        Arm parameter file, generated URDF and browser 3D viewer (placeholder geometry)
 analysis/     MATLAB processing scripts, FEA and sizing calculations
-tools/        Python design tools (cycloid/: cycloidal disc generator, DXF/CSV for Fusion, load checks)
+tools/        Python design tools (cycloid/: cycloidal disc generator, DXF for the CAD, load checks)
 test-data/    raw/ measurements and processed/ results
 docs/         Design decisions, BOM, build log
 media/        Photos, videos and diagrams (Git LFS)

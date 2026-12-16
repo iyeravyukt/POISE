@@ -135,7 +135,7 @@ current when standing still, which lowers holding stiffness; check its settings.
 - **Cable carrier** (drag chain) from the carriage to the fixed end, for the moteus CAN/power cables and the load cell
   cable. Size it once the cable bundle is known. Keep the CAN pair twisted.
 - **Switch trip dogs:** a small tab on the carriage that presses the roller levers at each end.
-- In Fusion, check the J0 shelf deflection under the worst moment (39 Nm, calculated): it is a cantilever and will be the
+- In SolidWorks Simulation, check the J0 shelf deflection under the worst moment (39 Nm, calculated): it is a cantilever and will be the
   softest part of the carriage.
 
 ## 6. Wall mounting and anchor loads
@@ -233,7 +233,7 @@ pulses, so timing has a wide margin.
 ## 9. Open items
 
 - [ ] **Wall type and location** (see [Needs Avyukt](#needs-avyukt))
-- [ ] Carriage, shelf and extrusion CAD in Fusion; replace the estimated masses and re-run the script
+- [ ] Carriage, shelf and extrusion CAD in SolidWorks (after the design freeze, [cad-plan.md §7](cad-plan.md#7-after-the-freeze)); replace the estimated masses and re-run the script
 - [ ] Check lag-head clearance to the blocks
 - [ ] Pick the bumper (≥ 0.31 J with margin) and the cable carrier
 - [ ] Bench-check CL57T ENA and ALM polarity, set S3 to 5 V

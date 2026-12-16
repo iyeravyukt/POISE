@@ -5,14 +5,14 @@
 > model and simple beam theory, produced by [`cad/j1-test-stand/stand_calcs.py`](../cad/j1-test-stand/stand_calcs.py)
 > (full output in [`calcs.md`](../cad/j1-test-stand/calcs.md)). The design torques come from
 > [`torque-sizing.md`](torque-sizing.md), which uses **estimated** masses. Dimensions are starting values for
-> the Fusion model, not a frozen design.
+> the SolidWorks model, not a frozen design.
 
 Goal of the stand (roadmap M2): build one J1 actuator (ODrive M8325s + 15:1 cycloidal) and measure
 **backlash, torsional stiffness, efficiency and torque vs. motor current**, each against its prediction,
 before any other joint is made. The same actuator design is reused for J0 and the J2 drive.
 
 Contents: [Design targets](#1-design-targets) · [Stack-up](#2-actuator-stack-up) · [Bearings](#3-bearing-selection) ·
-[Housing parts to CAD](#4-housing-concept-parts-to-cad-in-fusion) · [Fixture](#5-test-fixture) ·
+[Housing parts to CAD](#4-housing-concept-parts-to-cad) · [Fixture](#5-test-fixture) ·
 [Instruments and logging](#6-instruments-and-data-logging) · [Procedures](#7-test-procedures) ·
 [Safety](#8-safety) · [Pre-build checklist](#9-pre-build-checklist) · [Sources](#sources)
 
@@ -108,11 +108,13 @@ Notes:
   (BRG-3) if needed.
 - Use the 2RS sealed versions and keep the grease. Ring pins and discs run in their own grease (see section 4).
 
-## 4. Housing concept: parts to CAD in Fusion
+## 4. Housing concept: parts to CAD
 
-Load [`parameters.csv`](../cad/j1-test-stand/parameters.csv) as Fusion user parameters (Modify → Change
-Parameters, or a parameter import add-in) so the CAD and the script stay in sync. Import the discs with
-[`fusion-cycloid-import.md`](fusion-cycloid-import.md).
+Link [`parameters.csv`](../cad/j1-test-stand/parameters.csv) into the parts as SolidWorks global variables
+(`cad/solidworks/equations/act15.txt`, [cad-plan.md §3](cad-plan.md#3-parameters-csv-to-solidworks-global-variables)) so the CAD and the script stay in sync.
+Fits and GD&T for these parts are proposed in [drawings-and-gdt.md](drawings-and-gdt.md); where they differ from the
+fits in this table (disc bore M7, cams and journal j5, pin holes F7/N7), that page is newer. Import the discs with
+[`cycloid-cad-import.md`](cycloid-cad-import.md).
 
 | # | Part | Material / process | Key features |
 |---|---|---|---|
@@ -314,7 +316,7 @@ Design and ordering (before cutting metal):
 - [ ] Ask ODrive whether the M8325s bearings take about 230 N radial at the rotor face (section 3)
 - [ ] Accept or change the proposed disc material and Rev B geometry ([`disc-material-trade-study.md`](disc-material-trade-study.md)); run the disc FEA in [`fea-plan.md`](fea-plan.md)
 - [ ] Set `eccentric_bearing_c_n = 4900` in `j1_shoulder_15to1_revb.toml` and regenerate (L10 then passes at 11,181 h)
-- [ ] Load `parameters.csv` into Fusion; model parts 1–10; check every running gap with Fusion's interference check
+- [ ] Link `act15.txt` in SolidWorks; model parts 1–10; check every running gap with Interference Detection
       through one full input turn
 - [ ] Check the S-beam's thread size on its datasheet and order matching rod ends
 - [ ] Find the magnet size and air gap for the MA600 in the mjbots docs; size the output-face pocket

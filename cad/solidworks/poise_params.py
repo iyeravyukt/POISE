@@ -1,8 +1,8 @@
-"""Read the POISE parameter CSVs and put them in an order Fusion can accept.
+"""Read the POISE CAD parameter CSVs and put them in dependency order.
 
-Pure Python (standard library only), so it runs in Fusion's interpreter and in CI.
-The Fusion script ``LoadPoiseParameters.py`` imports it; ``cad/fusion/test_poise_params.py``
-tests it.
+Pure Python (standard library only). ``make_equations.py`` uses it to write the SolidWorks
+global-variable files in ``cad/solidworks/equations/``; ``test_solidworks_equations.py``
+tests both.
 
 CSV format (either header capitalisation works)::
 
@@ -10,9 +10,10 @@ CSV format (either header capitalisation works)::
     mot_od,mm,92,M8325s outer diameter
     can_id,mm,mot_od + 2 * can_clear,Motor can inner diameter
 
-* ``unit`` is a Fusion unit string (``mm``, ``deg``) or empty for a unitless number.
-* ``expression`` is anything Fusion's parameter dialog accepts. A plain number takes the
-  row's unit. A blank expression means "not known yet": the row is skipped and reported.
+* ``unit`` is ``mm``, ``deg`` or empty for a unitless number (tooth counts, pin counts).
+* ``expression`` is a number, or arithmetic (``+ - * / ( )``) on numbers, other parameter
+  names and ``PI``. A plain number takes the row's unit. A blank expression means "not known
+  yet": the row is skipped and reported.
 """
 
 from __future__ import annotations
@@ -22,25 +23,77 @@ import os
 import re
 from dataclasses import dataclass
 
-# Paths are relative to the repository root.
-PRESETS: dict[str, list[str]] = {
-    "ACT15 cycloidal actuator (J0, J1, J2 drive)": ["cad/j1-test-stand/parameters.csv"],
-    "STAND J1 test stand": ["cad/j1-test-stand/parameters.csv"],
-    "ACT10 wrist actuator": ["cad/j3-wrist-actuator/parameters.csv"],
-    "LINK1 / LINK2 belt drives": ["analysis/belts/output/fusion_parameters.csv"],
-    "RAIL + CARRIAGE": ["cad/rail/parameters.csv"],
-    "POISE arm (top-level assembly)": [
-        "analysis/belts/output/fusion_parameters.csv",
-        "cad/rail/parameters.csv",
-        "cad/arm-layout/parameters.csv",
-    ],
+try:  # Python 3.11+
+    import tomllib
+except ModuleNotFoundError:  # pragma: no cover - Python 3.10 (CI matrix)
+    import tomli as tomllib
+
+# One SolidWorks equations file per parameter set. Key = file name in equations/ (no .txt).
+# Value = (what links to it, CSVs relative to the repository root, in load order).
+DESIGNS: dict[str, tuple[str, list[str]]] = {
+    "act15": (
+        "ACT15 actuator parts and assembly (J0, J1, J2 drive) and the STAND J1 test stand",
+        ["cad/j1-test-stand/parameters.csv"],
+    ),
+    "act10": ("ACT10 wrist actuator parts and assembly", ["cad/j3-wrist-actuator/parameters.csv"]),
+    "belts": (
+        "LINK1 and LINK2 parts and assemblies (belt drives)",
+        ["analysis/belts/output/cad_parameters.csv"],
+    ),
+    "rail": ("RAIL and CARRIAGE parts and assemblies", ["cad/rail/parameters.csv"]),
+    "arm": (
+        "POISE arm top-level assembly and its skeleton part",
+        [
+            "analysis/belts/output/cad_parameters.csv",
+            "cad/rail/parameters.csv",
+            "cad/arm-layout/parameters.csv",
+        ],
+    ),
 }
+
+# CAD parameters that repeat a number from model/poise_arm.toml, the single source of truth.
+# (design, parameter) -> (TOML table, key, index or None, scale from TOML units to the CSV unit,
+# allowed difference). CI fails if the CSV drifts from the TOML.
+TOML_LINKS: dict[tuple[str, str], tuple[str, str, int | None, float, float]] = {
+    ("arm", "link1_len"): ("geometry", "link1", None, 1000.0, 0.5),
+    ("arm", "link2_len"): ("geometry", "link2", None, 1000.0, 0.5),
+    ("arm", "tool_len"): ("geometry", "tool", None, 1000.0, 1e-6),
+    ("arm", "sh_fwd"): ("geometry", "shoulder_offset", None, 1000.0, 1e-6),
+    ("arm", "sh_up"): ("geometry", "shoulder_height", None, 1000.0, 1e-6),
+    ("arm", "j0_out"): ("geometry", "turret_offset_y", None, 1000.0, 1e-6),
+    ("arm", "rail_travel"): ("limits", "rail", 1, 1000.0, 1e-6),
+    ("arm", "lim_j0"): ("limits", "turret", 1, 1.0, 1e-6),
+    ("arm", "lim_j1"): ("limits", "shoulder", 1, 1.0, 1e-6),
+    ("arm", "lim_j2"): ("limits", "elbow", 1, 1.0, 1e-6),
+    ("arm", "lim_j3"): ("limits", "wrist", 1, 1.0, 1e-6),
+    ("arm", "b1_z_drive"): ("belts", "drive2_teeth", None, 1.0, 0.0),
+    ("arm", "b1_z_driven"): ("belts", "driven2_teeth", None, 1.0, 0.0),
+    ("arm", "b2_z_drive"): ("belts", "drive3_teeth", None, 1.0, 0.0),
+    ("arm", "b2_z_driven"): ("belts", "driven3_teeth", None, 1.0, 0.0),
+}
+
+TOML_PATH = "model/poise_arm.toml"
+
+
+def load_toml(repo_root: str) -> dict:
+    with open(os.path.join(repo_root, TOML_PATH), "rb") as fh:
+        return tomllib.load(fh)
+
+
+def toml_value(data: dict, link: tuple[str, str, int | None, float, float]) -> float:
+    table, key, index, scale, _tol = link
+    v = data[table][key]
+    if index is not None:
+        v = v[index]
+    return float(v) * scale
+
 
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 # Words that may appear in an expression without being a parameter: units, constants and
-# the math functions Fusion's expression parser knows. Anything else must be a parameter.
+# math functions. Anything else must be a parameter. make_equations.py only translates the
+# subset the CSVs use today and refuses the rest, so a new function can't slip through.
 KNOWN_WORDS = {
     # length, angle, mass units
     "mm",
@@ -65,7 +118,6 @@ KNOWN_WORDS = {
     # constants
     "PI",
     "pi",
-    "E",
     # functions
     "sqrt",
     "sin",
@@ -106,8 +158,8 @@ class ParamError(ValueError):
 
 
 def repo_root_from(script_dir: str) -> str:
-    """cad/fusion/LoadPoiseParameters -> repository root."""
-    return os.path.abspath(os.path.join(script_dir, "..", "..", ".."))
+    """cad/solidworks -> repository root."""
+    return os.path.abspath(os.path.join(script_dir, "..", ".."))
 
 
 def read_csv(path: str, label: str | None = None) -> list[Row]:
@@ -202,8 +254,8 @@ def order(rows: list[Row]) -> tuple[list[Row], list[Row]]:
     return done, skipped
 
 
-def load_preset(repo_root: str, preset: str) -> tuple[list[Row], list[Row]]:
-    groups = [read_csv(os.path.join(repo_root, p), label=p) for p in PRESETS[preset]]
+def load_design(repo_root: str, design: str) -> tuple[list[Row], list[Row]]:
+    groups = [read_csv(os.path.join(repo_root, p), label=p) for p in DESIGNS[design][1]]
     return order(merge(groups))
 
 

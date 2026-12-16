@@ -2,7 +2,7 @@
 
 That one file feeds the URDF generator (poise.urdf), the 3D viewer and the
 kinematics/statics code, so all three describe the same arm. Its values are
-placeholders (estimated or assumed) until the Fusion CAD exists; see the tags
+placeholders (estimated or assumed) until the SolidWorks CAD exists; see the tags
 in the file itself.
 """
 

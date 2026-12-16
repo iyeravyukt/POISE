@@ -190,7 +190,7 @@ def build_report(
         lines.append("")
     lines += [
         "See `docs/cycloidal-design.md` for the equations and sources, and "
-        "`docs/fusion-cycloid-import.md` for getting the files into Fusion.",
+        "`docs/cycloid-cad-import.md` for getting the files into SolidWorks (or Fusion).",
         "",
     ]
     return "\n".join(lines)

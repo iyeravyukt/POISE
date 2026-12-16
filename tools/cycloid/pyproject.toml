@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "poise-cycloid"
 version = "0.1.0"
-description = "Cycloidal disc design tool for the POISE robot arm: profile, DXF/CSV export for Fusion, and first-pass load checks"
+description = "Cycloidal disc design tool for the POISE robot arm: profile, DXF/CSV export for CAD, and first-pass load checks"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

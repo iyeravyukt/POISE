@@ -427,14 +427,14 @@ def coupling_examples(drives=DRIVES) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Fusion parameters
+# CAD parameters
 # ---------------------------------------------------------------------------
-def fusion_parameters(results: list[dict], drives=DRIVES) -> list[dict]:
-    """User parameters for Fusion (Name, Unit, Expression, Comment).
+def cad_parameters(results: list[dict], drives=DRIVES) -> list[dict]:
+    """CAD parameters (Name, Unit, Expression, Comment) for cad/solidworks/make_equations.py.
 
     Teeth counts drive everything else through expressions, so changing a tooth count
-    in Fusion updates the pitch circles. Centre distances are values (from this script)
-    because Fusion has no solver for the belt-length equation.
+    in the CAD updates the pitch circles. Centre distances are values (from this script)
+    because the CAD has no solver for the belt-length equation.
     """
     rows = [
         {"Name": "htd_pitch", "Unit": "mm", "Expression": "5 mm", "Comment": "HTD 5M pitch"},
@@ -735,10 +735,10 @@ def write_report(results, coupling, out_dir, sim_rows=None):
         for k in keys[1:]:
             wr.writerow([k] + [_num(r[k]) for r in results])
 
-    with open(os.path.join(out_dir, "fusion_parameters.csv"), "w", newline="") as f:
+    with open(os.path.join(out_dir, "cad_parameters.csv"), "w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=["Name", "Unit", "Expression", "Comment"])
         wr.writeheader()
-        wr.writerows(fusion_parameters(results))
+        wr.writerows(cad_parameters(results))
 
     with open(os.path.join(out_dir, "inputs_used.json"), "w") as f:
         json.dump(

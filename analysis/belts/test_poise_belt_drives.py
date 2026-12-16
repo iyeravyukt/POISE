@@ -101,6 +101,6 @@ def test_coupling_signs():
     assert j[4] == pytest.approx(2.5)
 
 
-def test_fusion_parameters_have_unique_names(results):
-    names = [r["Name"] for r in bd.fusion_parameters(results)]
+def test_cad_parameters_have_unique_names(results):
+    names = [r["Name"] for r in bd.cad_parameters(results)]
     assert len(names) == len(set(names))

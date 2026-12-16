@@ -81,18 +81,18 @@ Everything below is design work or tooling. Nothing has been built or measured y
 | 4. Cycloidal ratio and pin count | [cycloidal-design.md](cycloidal-design.md), [disc-material-trade-study.md](disc-material-trade-study.md), `tools/cycloid/` | 15:1 Rev B and 10:1 candidates |
 | 5. J2/J3 belts and pulleys | [belt-drives.md](belt-drives.md) | parts chosen; link lengths follow stock belts |
 | 6. Electronics | [electronics-architecture.md](electronics-architecture.md) | proposed |
-| 8. Disc FEA | [fea-plan.md](fea-plan.md) | plan written; run in Fusion |
+| 8. Disc FEA | [fea-plan.md](fea-plan.md) | plan written; run in SolidWorks Simulation (or Fusion) |
 | 9. Single-joint test stand | [test-stand-design.md](test-stand-design.md) | plan and stack-up done; CAD next |
 | 10. Rail and carriage | [rail-and-carriage.md](rail-and-carriage.md) | sized; full-arm CAD next |
 | 12. BOM | [bom.md](bom.md), [bom.csv](bom.csv) | v1 with quoted and estimated prices |
 
-Items 1 (requirements), 7 (J1 gearbox CAD), 11 (wiring diagram) and the CAD halves of 9 and 10 still need you in Fusion. [cad-plan.md](cad-plan.md) orders that CAD work and loads the parameters into Fusion.
+Items 1 (requirements), 7 (J1 gearbox CAD), 11 (wiring diagram) and the CAD halves of 9 and 10 still need you in SolidWorks. [cad-plan.md](cad-plan.md) orders that CAD and drawing work and links the parameters in as global variables; [drawings-and-gdt.md](drawings-and-gdt.md) has the fits and GD&T.
 
 **Code and tools**
 
 - `software/`: kinematics, belt coupling, statics, shared arm parameters, URDF export and a force-control simulation ([force-control-design.md](force-control-design.md)), with tests
 - `firmware/`: PlatformIO project with moteus CAN-FD, NAU7802 load cell, e-stop, rail stepper and limit switch drivers, a shoulder bring-up tool and host unit tests; not yet run on hardware ([firmware-bringup.md](firmware-bringup.md))
-- `tools/cycloid/`: cycloidal disc generator with load checks and Fusion export ([fusion-cycloid-import.md](fusion-cycloid-import.md))
+- `tools/cycloid/`: cycloidal disc generator with load checks and DXF export for the CAD ([cycloid-cad-import.md](cycloid-cad-import.md))
 - `model/`: URDF and browser 3D viewer from one parameter file (placeholder geometry)
 - `analysis/matlab/`: backlash/stiffness, efficiency, torque constant and force tracking functions with self-checks
 - `test-data/templates/`: CSV headers for each planned test

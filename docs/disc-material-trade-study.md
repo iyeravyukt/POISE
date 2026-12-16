@@ -129,7 +129,7 @@ Notes:
 - **Hard anodising 7075** is not counted as a fix. The coating is tens of microns thick, about the same depth
   as the peak subsurface shear (0.04 mm here), so a soft substrate can let it crack. It is worth a test, not
   a design assumption.
-- **Printed discs** are still worth making first: a PLA or PETG set checks the Fusion import, assembly and
+- **Printed discs** are still worth making first: a PLA or PETG set checks the CAD import, assembly and
   smooth rotation by hand, at near-zero cost. At the pessimistic load sharing, p0 stays at or below 40 MPa
   only up to about 2 N·m output torque, so keep printed gearboxes to hand-turning and light loads.
 
@@ -154,7 +154,7 @@ Check part catalog listings for hardness before ordering; do not assume a generi
 ## 6. Decision and next steps
 
 1. **Proposed:** Rev B geometry, 7075-T6 discs, hardened steel pins, for the first test joint (J1).
-2. Print one PLA/PETG set of Rev B parts first to check fit and the Fusion import.
+2. Print one PLA/PETG set of Rev B parts first to check fit and the CAD import.
 3. Run the disc FEA in [fea-plan.md](fea-plan.md) on Rev B before ordering metal.
 4. On the test stand, inspect the disc lobes under magnification and measure backlash after each block of
    running hours. Growing backlash or visible pitting means switch to 4140 pre-hard discs from the same

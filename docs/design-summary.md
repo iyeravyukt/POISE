@@ -18,9 +18,11 @@ teeth and widths, and mass estimates. These all read it, so they cannot drift ap
 | [`analysis/belts/poise_belt_drives.py`](../analysis/belts/poise_belt_drives.py) → belt drives | teeth, widths, stock belts, link lengths; torques from the sizing |
 | [`analysis/rail/poise_rail.py`](../analysis/rail/poise_rail.py) → rail loads | arm and carriage masses, J0/J1 position on the carriage |
 
-Two hand-off points are copies, guarded by tests instead: the J1 and J3 peak torques in
+Three hand-off points are copies, guarded by tests instead: the J1 and J3 peak torques in
 [`tools/cycloid/examples/*.toml`](../tools/cycloid/examples/) (a test in `analysis/sizing` fails if the sizing moves
-by more than 0.05 N·m), and the test stand calculations, which read the generated Rev B cycloid design.
+by more than 0.05 N·m), the test stand calculations, which read the generated Rev B cycloid design, and the CAD
+parameter tables in [`cad/`](../cad/README.md#parameter-tables) that become the SolidWorks global variables (a test in
+`cad/solidworks` fails if link lengths, offsets, limits, belt teeth or rail travel differ from the model).
 
 **After changing the model**, re-run in this order (all from the repo root):
 
@@ -34,6 +36,7 @@ python analysis/rail/poise_rail.py
   && python studies/disc_material_study.py && python studies/fea_loads.py examples/j1_shoulder_15to1_revb.toml \
   && python studies/fea_loads.py examples/j1_shoulder_15to1_revb.toml --load-share 1.0)
 python cad/j1-test-stand/stand_calcs.py
+python cad/solidworks/make_equations.py              # SolidWorks global-variable files
 ```
 
 ## Key numbers
@@ -81,6 +84,10 @@ python cad/j1-test-stand/stand_calcs.py
    moteus-x1 at J1 ($175), or lower the force target. Recommendation: keep the n1 for the test stand, decide after T4
    measures the real torque constant.
 5. **Contact force target and tool mass** (20 N, 1 kg assumed). They drive J0, J1 and belt 1 more than anything else.
+6. **CAD in SolidWorks: where it runs and the freeze scope.** SolidWorks needs Windows and the laptop is an
+   Apple-silicon Mac; the plan moves the rail and carriage after the 10 Jan freeze so the ACT15 and stand drawings
+   with GD&T fit. See [cad-plan.md](cad-plan.md) §0 and the decisions table there, including the disc profile
+   tolerance and ring-pin hole fit from [drawings-and-gdt.md](drawings-and-gdt.md).
 
 ## Assumptions still unconfirmed
 
@@ -93,6 +100,8 @@ python cad/j1-test-stand/stand_calcs.py
 - 80 % cycloidal efficiency; gearbox stiffness 3,000 / 1,500 N·m/rad; backlash 5–8 arcmin; belt EA 8 kN/mm. All
   four are test-stand measurements waiting to happen.
 - Unbranded HGH20CA blocks at 50 % of the HIWIN rating.
+- Fits and GD&T values in [drawings-and-gdt.md](drawings-and-gdt.md) are proposals; the SKF fit-table rows are
+  marked for checking before release.
 - Several parts were sold out or only priced in GBP on 15–16 Dec 2026 (M8325s, ODrive S1, Optibelt pulleys); recheck
   before ordering.
 

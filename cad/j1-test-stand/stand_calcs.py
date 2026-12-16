@@ -1,6 +1,6 @@
 """J1 test stand: stack-up drawing and hand checks.
 
-Reads parameters.csv (the same table you load into Fusion as user parameters),
+Reads parameters.csv (the same table the SolidWorks global variables come from),
 then writes
   - stackup.svg : a to-scale schematic half-section of the J1 actuator on the stand
   - calcs.md    : every hand check quoted in docs/test-stand-design.md
@@ -54,7 +54,7 @@ LOAD_CELL_CAP_N = 30 * 9.80665  # Phidgets FRC4162_0, 30 kg S-type
 
 # ---------------------------------------------------------------- parameter table
 def load_params(path: Path) -> dict[str, float]:
-    """Evaluate the Fusion-style parameter table (expressions may use earlier names)."""
+    """Evaluate the CAD parameter table (expressions may use earlier names)."""
     values: dict[str, float] = {}
     with path.open(newline="") as f:
         for row in csv.DictReader(f):

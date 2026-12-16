@@ -15,7 +15,7 @@ python -m pytest analysis/belts
 Outputs in `output/`:
 - `belt_drive_results.md`: geometry, tensions, hub and bearing loads, idler travel, stiffness, coupling, sim check
 - `belt_drives.csv`: the same numbers, one column per belt
-- `fusion_parameters.csv`: Fusion user parameters (Name, Unit, Expression, Comment)
+- `cad_parameters.csv`: CAD parameters (Name, Unit, Expression, Comment), turned into SolidWorks global variables by [`cad/solidworks/make_equations.py`](../../cad/solidworks/make_equations.py)
 - `inputs_used.json`: the exact inputs behind the results
 - `sim_check.csv`: force-control sim with this design's belts (simulated, assumed parameters)
 - `belt_layout.svg`, `belt_stiffness.svg`
