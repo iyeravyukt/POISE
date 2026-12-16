@@ -86,7 +86,7 @@ Everything below is design work or tooling. Nothing has been built or measured y
 | 10. Rail and carriage | [rail-and-carriage.md](rail-and-carriage.md) | sized; full-arm CAD next |
 | 12. BOM | [bom.md](bom.md), [bom.csv](bom.csv) | v1 with quoted and estimated prices |
 
-Items 1 (requirements), 7 (J1 gearbox CAD), 11 (wiring diagram) and the CAD halves of 9 and 10 still need you in Fusion.
+Items 1 (requirements), 7 (J1 gearbox CAD), 11 (wiring diagram) and the CAD halves of 9 and 10 still need you in Fusion. [cad-plan.md](cad-plan.md) orders that CAD work and loads the parameters into Fusion.
 
 **Code and tools**
 
