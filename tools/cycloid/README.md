@@ -4,7 +4,7 @@ Python tool that designs the cycloidal discs for POISE's joints. Give it a ratio
 eccentricity, and it:
 
 - draws the exact disc profile (and the second disc, phased correctly),
-- exports DXF and CSV files ready for Autodesk Fusion,
+- exports DXF files for SolidWorks (or any CAD that reads DXF) and CSV files for Autodesk Fusion,
 - sizes the output pin holes,
 - checks the design: K1, undercut/cusp, cutter access, pin spacing, wall thicknesses, and a full mesh
   interference sweep for every disc,
@@ -14,8 +14,8 @@ eccentricity, and it:
 - writes plots and a Markdown report with every number it calculated.
 
 Everything it prints is a **calculated estimate** from an idealised model, not test data. The math and
-sources are in [`docs/cycloidal-design.md`](../../docs/cycloidal-design.md); Fusion steps are in
-[`docs/fusion-cycloid-import.md`](../../docs/fusion-cycloid-import.md).
+sources are in [`docs/cycloidal-design.md`](../../docs/cycloidal-design.md); CAD import steps are in
+[`docs/cycloid-cad-import.md`](../../docs/cycloid-cad-import.md).
 
 ## Setup
 
@@ -64,12 +64,12 @@ Scripts in [`studies/`](studies/) use the tool's model for one-off questions; th
 | Script | What |
 |---|---|
 | [`disc_material_study.py`](studies/disc_material_study.py) | Contact stress for each disc material and geometry tweak, ideal and pessimistic load sharing. Feeds [`docs/disc-material-trade-study.md`](../../docs/disc-material-trade-study.md) |
-| [`fea_loads.py`](studies/fea_loads.py) | Every force on one disc at the worst crank angle, in the disc frame, for Fusion FEA. See [`docs/fea-plan.md`](../../docs/fea-plan.md) |
+| [`fea_loads.py`](studies/fea_loads.py) | Every force on one disc at the worst crank angle, in the disc frame, for the disc FEA. See [`docs/fea-plan.md`](../../docs/fea-plan.md) |
 
 ## Outputs
 
 Generated results for both examples are committed under [`designs/`](designs/) so they can go straight into
-Fusion. Each folder holds:
+the CAD. Each folder holds:
 
 | File | What |
 |---|---|

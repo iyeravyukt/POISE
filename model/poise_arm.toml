@@ -7,7 +7,7 @@
 #   analysis/rail/poise_rail.py       -> rail loads (carriage masses, J0/J1 position on the carriage)
 # Change a number here, then re-run those scripts (docs/design-summary.md lists the commands).
 #
-# EVERY NUMBER HERE IS A PLACEHOLDER until it comes out of the Fusion CAD.
+# EVERY NUMBER HERE IS A PLACEHOLDER until it comes out of the SolidWorks CAD.
 # Each value is tagged:
 #   [estimate]   early estimate from the torque sizing (docs/torque-sizing.md)
 #   [calculated] derived from catalogue parts by one of the scripts named in the tag

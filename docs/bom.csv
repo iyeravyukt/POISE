@@ -55,7 +55,7 @@ RAIL-3,Rail,Rail mounting extrusions,"2x 2080 aluminium extrusion, 1000 mm (one 
 RAIL-4,Rail,Wall fasteners,"12x 3/8 in x 5 in lag screws + washers (wood studs; swap for 3/8 in Titen HD in concrete)",TBD,,15.00,estimate,0,1,recommended,"Calculated design tension about 140 N per screw vs about 2,000 N working capacity. Wall type not confirmed yet."
 RAIL-5,Rail,End bumpers,"2x rubber end stops on fixed blocks, each rated for at least 0.31 J (calculated) with margin",TBD,,10.00,estimate,0,1,recommended,"Stops the carriage if power is cut at full speed."
 RAIL-6,Rail,Cable carrier,"Drag chain about 0.7 m, inner size to suit the CAN, power and load cell cables",TBD,,20.00,estimate,0,1,recommended,Size once the cable bundle is known.
-RAIL-7,Rail,Carriage plate and J0 shelf,"6 mm 6061 plate about 300 x 300 mm, shelf and 2 gussets",TBD,,40.00,estimate,0,1,recommended,Invention Studio can cut it. Check shelf deflection in Fusion.
+RAIL-7,Rail,Carriage plate and J0 shelf,"6 mm 6061 plate about 300 x 300 mm, shelf and 2 gussets",TBD,,40.00,estimate,0,1,recommended,Invention Studio can cut it. Check shelf deflection in SolidWorks Simulation.
 RAIL-8,Rail,Step/dir level shifter,"74AHCT125 quad buffer, 5 V supply (Teensy 3.3 V -> CL57T 5 V inputs)",TBD,,2.00,estimate,0,1,recommended,The CL57T needs at least 3.5 V for a high level.
 STR-1,Structure,Aluminum extrusion and plate for test stand and wall mount,"2020/2040 extrusion, 6061 plate, T-nuts",TBD,,80.00,estimate,1,1,recommended,"Invention Studio can cut plate. Test stand: 12 mm base 300x450, 12 mm upright 220x350, lever 30x12 bar, indicator arm 20x10 bar."
 STR-2,Structure,Fasteners kit,"Metric SHCS M3-M6, heat-set inserts, washers",TBD,,40.00,estimate,1,1,recommended,

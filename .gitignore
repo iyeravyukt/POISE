@@ -226,12 +226,16 @@ __marimo__/
 # POISE additions
 # ---------------------------------------------------------------
 
-# Autodesk Fusion
-# Live models stay in Fusion's cloud. Exports in cad/ are tracked via Git LFS.
+# CAD (SolidWorks; Autodesk Fusion leftovers)
+# Live SolidWorks files are committed through Git LFS at checkpoints only (docs/cad-plan.md).
+# ~$* are SolidWorks/Office lock files left while a document is open.
 *.f3d.bak
 *.lck
 ~$*
 *.tmp
+*.SLDBAK
+*.sldbak
+swxauto*.tmp
 
 # MATLAB
 *.asv

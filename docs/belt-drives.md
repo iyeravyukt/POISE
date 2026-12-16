@@ -182,14 +182,15 @@ The right-hand column is what the firmware commands. Worked examples (calculated
   +5.52 Nm at the J2 drive (12.6 × 0.5 − 3.1 × 0.25), +1.56 Nm at the J3 drive, and **−5.52 Nm at the J1 actuator**: the
   shoulder reacts the elbow drive's belt torque. The torque sizing already includes this.
 
-## 7. Fusion parameters
+## 7. CAD parameters
 
-[`analysis/belts/output/fusion_parameters.csv`](../analysis/belts/output/fusion_parameters.csv) lists them as
+[`analysis/belts/output/cad_parameters.csv`](../analysis/belts/output/cad_parameters.csv) lists them as
 Name, Unit, Expression, Comment. Tooth counts drive the diameters through expressions (`b1_pd_drive =
-b1_z_drive * htd_pitch / PI`), so changing a tooth count in Fusion updates the sketches. Centre distances are plain
-values from the script because Fusion can't solve the belt-length equation: if you change a tooth count or a belt, re-run
-the script and paste the new `b1_center` / `b2_center`. Fusion has no built-in CSV import for user parameters: type them
-into Modify → Change Parameters, or use a parameter-import add-in (check its column order against this file).
+b1_z_drive * htd_pitch / PI`), so changing a tooth count updates the sketches. Centre distances are plain
+values from the script because the CAD can't solve the belt-length equation: if you change a tooth count or a belt,
+re-run the script. [`cad/solidworks/make_equations.py`](../cad/solidworks/make_equations.py) turns this file into the
+SolidWorks global-variable file `cad/solidworks/equations/belts.txt` that the link parts link to
+([cad-plan.md §3](cad-plan.md#3-parameters-csv-to-solidworks-global-variables)).
 
 | Name | Expression | Comment |
 |---|---|---|
@@ -232,12 +233,12 @@ the US if the 24T/48T sizes exist there (not checked).
 **Mass note.** A solid 60T aluminium pulley (94.35 mm OD × 27 mm) is about **0.51 kg** (calculated upper bound, before
 pocketing), and a solid 48T × 11 mm about 0.13 kg. The torque sizing assumed 0.30 kg for *everything* at the elbow
 (pulleys, bearings, encoder). Pocket the 60T pulley between the hub and the tooth ring, and replace the estimate with the
-Fusion mass once modelled.
+CAD mass once modelled.
 
 ## 9. What to do next
 
 1. Decide L1/L2: 1000 + 800 mm belts (reach 0.815 m, recommended, now the baseline in `model/poise_arm.toml`) or 950 + 800 (0.79 m). To switch, change `link1` and `belt_teeth` there, the belt part numbers here, and re-run the scripts listed in [design-summary.md](design-summary.md).
-2. Model both drives in Fusion from the parameter table. Check the bore-out wall on the real Optibelt drawings.
+2. Model both drives in SolidWorks from the parameter table. Check the bore-out wall on the real Optibelt drawings.
 3. Size the elbow and wrist joint bearings including the belt hub loads above.
 4. On the test stand: set Ti by strand frequency, then measure joint stiffness (output encoder vs motor angle through the
    coupling) and compare with the 681 to 4,453 N m/rad range above. Put the measured value into `belt_ea_per_mm`.

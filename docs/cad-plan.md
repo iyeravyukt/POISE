@@ -1,230 +1,278 @@
-# Winter break CAD plan (Fusion)
+# Winter break CAD plan (SolidWorks)
 
-**Goal:** the whole arm, rail and J1 test stand modelled in Autodesk Fusion by the **M1 Design freeze on Sun 10 Jan
-2027**, with J1 and the test stand drawn well enough to order and machine in January.
+**Goal:** the arm and the J1 test stand modelled in SolidWorks by the **M1 Design freeze on Sun 10 Jan 2027**, with
+**fully toleranced part drawings (ASME Y14.5 GD&T)** for every machined part of the 15:1 actuator (ACT15) and the test
+stand, so J1 can be ordered and machined in January. The rest of the drawings follow after the freeze, before each
+part is made ([section 7](#7-after-the-freeze)).
 
-**Status: plan only.** Nothing here has been modelled yet. Hour figures are my **estimates** from the part counts in
-the design docs, not measurements; fill in the *Actual h* column as you go so the Phase 2 and 3 plans can use real
-numbers.
+**Why SolidWorks:** Avyukt's call (16 Dec 2026): SolidWorks part drawings with GD&T match what mechanical internship
+postings ask for. This replaces the earlier Fusion plan; the Fusion version is in git history.
 
-Assumptions (change the plan if any is wrong):
-- About **4 to 5 hours of CAD a day**, with Dec 24, 25, 31 and Jan 1 off. Total planned: **about 89 h** over 20 working
-  days, plus Jan 10 as buffer.
-- You have a **Fusion Education licence** (free for students). It has no editable-document cap and includes
-  Simulation for the FEA. On Fusion for Personal Use, only 10 documents can be editable at once
-  ([Autodesk](https://www.autodesk.com/products/fusion-360/blog/the-10-document-limit-for-personal-use-explained-in-7-steps/)),
-  and this plan uses 9 designs, so it is tight. I didn't confirm Simulation availability per licence: check
-  **Simulation** shows up in your workspace switcher on day 1.
-- The design inputs are the docs on PR 4's branch, which are proposals Avyukt hasn't approved yet (see
-  [Decisions with deadlines](#decisions-with-deadlines)).
+**Status: plan only.** Nothing has been modelled or drawn yet. Hour figures are my **estimates** from part counts,
+not measurements. Fill in the *Actual h* column as you go.
 
-Contents: [Fusion project structure](#1-fusion-project-structure) · [Naming](#2-naming) ·
-[Parameters](#3-parameters-csv-to-fusion) · [Exports](#4-what-to-export-where) · [Day by day](#5-day-by-day) ·
-[Checkpoints](#6-checkpoints-and-github-issues) · [Decisions with deadlines](#decisions-with-deadlines)
+Contents: [Before day 1](#0-before-day-1-where-solidworks-runs) · [File structure](#1-file-structure) ·
+[Naming](#2-naming-and-custom-properties) · [Parameters](#3-parameters-csv-to-solidworks-global-variables) ·
+[Exports](#4-what-to-export-where) · [Day by day](#5-day-by-day) · [Checkpoints](#6-checkpoints-and-github-issues) ·
+[After the freeze](#7-after-the-freeze) · [Decisions with deadlines](#decisions-with-deadlines)
+
+Drawing and GD&T rules, the proposed fits and the datum scheme for each ACT15 part are in
+[drawings-and-gdt.md](drawings-and-gdt.md).
 
 ---
 
-## 1. Fusion project structure
+## 0. Before day 1: where SolidWorks runs
 
-One Fusion project, **POISE**, with one design per subsystem. Subsystems are inserted into the top-level assembly as
-**linked** components (Insert into Current Design keeps the link), so the 15:1 actuator is modelled once and appears
-three times (J0, J1, J2 drive). Edit a subsystem in its own design; the assembly then shows *Update available*.
+SolidWorks is a **Windows-only** program. Dassault's
+[system requirements](https://www.solidworks.com/support/system-requirements) list Windows clients on x86-64
+processors; for macOS they list only the eDrawings viewer. They do list **Parallels Desktop** as a tested hypervisor
+(26.0.1 for SOLIDWORKS 2026), but the same page lists only x86-64 processors, so it does not say that Windows on an
+Apple-silicon Mac is supported. Your laptop is an Apple-silicon MacBook Pro.
+
+Options, in the order I'd try them:
+
+| Option | Gain | Cost |
+|---|---|---|
+| Georgia Tech lab or virtual lab machine with SolidWorks | Supported setup, campus licence | Campus access over break; files must live on a drive you can reach from home |
+| Parallels + Windows 11 on the Mac | Works at home | Not confirmed supported on Apple silicon; GPU-heavy views can be slow; keep files on the Windows disk, not a Mac shared folder |
+| A Windows PC (family, friend, lab loaner) | Supported | Availability |
+
+**Licence:** Georgia Tech provides SolidWorks to engineering students (check OIT's software page for the current
+route; I didn't confirm it). Check on day 1 that **SOLIDWORKS Simulation** appears under *Tools → Add-Ins*: the disc
+FEA on day 6 needs it. If it doesn't, run the FEA in Fusion's Simulation on the Mac (free education licence) from a
+STEP of the disc: [fea-plan.md](fea-plan.md) covers both.
+
+## 1. File structure
+
+SolidWorks keeps files on disk, not in a cloud project, so the repo is the project. Work in a clone of the repo on the
+Windows side, in `cad/sw/`. Native SolidWorks files are stored with Git LFS (`.gitattributes`); commit them at
+checkpoints only, not every save.
 
 ```
-POISE (Fusion project)
-├── 00 Assembly/
-│   └── POISE arm               top level: skeleton + linked subsystems, joints, motion links
-├── 10 Actuators/
-│   ├── ACT15 actuator          M8325s + 15:1 Rev B cycloidal (J0 turret, J1 shoulder, J2 drive)
-│   └── ACT10 wrist actuator    GL80 + 10:1 cycloidal (J3 drive, rides at the elbow)
-├── 20 Arm/
-│   ├── LINK1 belt 1            link 1, J2 drive pulley on the J1 axis, belt 1, elbow joint + 60T pulley
-│   ├── LINK2 belt 2            link 2, J3 drive pulley on the J2 axis, belt 2, wrist joint + 48T pulley
-│   └── WRIST tool end          J3 output, output encoder, load cell, tool holder, probe placeholder
-├── 30 Rail/
-│   ├── RAIL wall rail          2080 extrusions, HGR20 rails, belt drive, switches, bumpers, wall reference
-│   └── CARRIAGE                carriage plate, 4 blocks, J0 shelf + gussets, belt clamps, trip dogs
-├── 40 Test stand/
-│   └── STAND J1 test stand     base, upright, lever, load link, indicator arm (ACT15 linked in)
-└── 90 Purchased/               vendor STEP models opened once and saved as Fusion designs (read-only use)
+cad/sw/
+├── templates/        poise-part.prtdot, poise-assembly.asmdot, poise-drawing.drwdot, poise-b.slddrt (sheet format)
+├── 00-arm/           arm.SLDASM (top level), arm_skeleton.SLDPRT (joint axes from the layout globals)
+├── 10-act15/         act15.SLDASM + its parts (motor plate, can, lock ring, shaft, disc, ring, carrier, end cap, spacers)
+├── 11-act10/         act10.SLDASM + parts (same layout, scaled)
+├── 20-link1/         link1.SLDASM: link 1 structure, belt 1, pulleys, idler
+├── 21-link2/         link2.SLDASM: link 2 structure, belt 2, pulleys, idler
+├── 22-wrist/         wrist.SLDASM: J3 output, encoder, load cell, tool holder, probe envelope
+├── 30-rail/          rail.SLDASM: extrusions, HGR20 rails, drive, switches
+├── 31-carriage/      carriage.SLDASM: plate, blocks, J0 shelf, gussets, clamps
+├── 40-stand/         stand.SLDASM: base, upright, lever, load link, indicator arm (ACT15 inserted)
+└── 90-purchased/     vendor STEP files opened once and saved as SLDPRT (motors, bearings, rails, pulleys, load cell)
 ```
 
-Inside each design:
-- **Every part is its own component** with one body. Never leave bodies loose at the design root.
-- Model parts **in place** inside the subsystem design (top-down), driven by the user parameters, so a parameter
-  change moves everything that depends on it.
-- The top-level **POISE arm** design starts with a **skeleton** component: one sketch per joint plane with the joint
-  axes placed from the layout parameters (`link1_len`, `sh_fwd`, `j0_out`, ...). Subsystems are jointed to the
-  skeleton, not to each other, so a link length change only moves the skeleton.
-- **Purchased parts** (motors, bearings, pulleys, HGR20 rails and blocks, load cell, steppers): use the vendor's STEP or
-  Fusion's McMaster-Carr insert. Where no model exists, model only the envelope and the mounting features (bolt
-  circle, pilot, shaft) from the vendor drawing, and add `(envelope)` to the component description.
-- Fasteners: model only the ones that set clearances or that you need to count for the BOM (M4/M5 on the actuator,
-  lag screws). Everything else goes in the BOM by hand.
+How to model (all of this shows up in the drawings, so it is worth doing from the start):
+- **Every part is its own SLDPRT**, built bottom-up, with its driving dimensions set equal to global variables
+  (section 3). Avoid in-context (external) references between parts: they make drawings and reuse fragile. Where a
+  part must follow another, both read the same global variable instead.
+- **Assemblies mate to a skeleton.** `arm_skeleton.SLDPRT` holds one sketch per joint plane with the joint axes placed
+  from `link1_len`, `sh_fwd`, `j0_out`, ... Subassemblies mate to the skeleton's axes and planes, not to each other, so
+  a link length change only moves the skeleton. ACT15 is one subassembly inserted three times (J0, J1, J2 drive).
+- **Design for the drawing.** Put the datum features (section 3 of [drawings-and-gdt.md](drawings-and-gdt.md)) on the
+  first sketch/feature of each part, so their dimensions come straight from the model.
+- **Purchased parts:** vendor STEP where it exists (ODrive for the M8325s, HIWIN for HGR20/HGH20CA, McMaster for
+  bearings and pins). Where none exists, model the envelope and the mounting features from the vendor drawing and put
+  `(envelope)` in the Description property. Bearings and standard pins can also come from SolidWorks **Toolbox** if your
+  licence includes it.
+- **Fasteners:** model only the ones that set clearances or that the BOM needs counted (M4/M5 on the actuator, lag
+  screws); Toolbox or McMaster models.
+- **Material** on every part (*Edit Material*). Mass properties and the drawing title block read it.
 
-## 2. Naming
+## 2. Naming and custom properties
 
 | Thing | Rule | Example |
 |---|---|---|
-| Fusion design | `<CODE> <words>` | `ACT15 actuator` |
-| Component | `<subsystem>_<part>` in lower case, hyphens inside words | `act15_motor-can`, `link1_pulley-60t` |
-| Purchased component | `pur_<part number>` | `pur_61808-2rs`, `pur_m8325s` |
-| Sketch | `sk_<what>` | `sk_ring-pins`, `sk_skeleton-side` |
-| Construction plane / axis | `pl_<what>`, `ax_<what>` | `ax_j1` |
-| Joint | `j_<what>` | `j_j1-shoulder`, `j_rail` |
-| User parameter | lower-case snake case, prefix per table (`b1_`, `b2_`, `rail_`, `blk_`, `lay_`) | `b1_center` |
-| Exported file | `<subsystem>_<part>_v<rev>.<ext>` ([cad/README.md](../cad/README.md)) | `act15_disc_v1.step`, `arm_assembly_v1.step` |
+| Part / assembly file | `<subsystem>_<part>` lower case, hyphens inside words | `act15_disc.SLDPRT`, `act15.SLDASM` |
+| Drawing file | same name as the part (SolidWorks pairs them by name) | `act15_disc.SLDDRW` |
+| Purchased part | `pur_<part number>` | `pur_61808-2rs.SLDPRT`, `pur_m8325s.SLDPRT` |
+| Part number (custom property `PartNo`) | `P-<SUBSYSTEM>-<nn>`, nn from the part tables | `P-ACT15-05` (disc, part 5 in [test-stand-design.md §4](test-stand-design.md#4-housing-concept-parts-to-cad)) |
+| Revision (custom property `Revision`) | hardware revision, letters from `A` | `A` for what gets built in January |
+| Sketch | `sk_<what>` | `sk_ring-pins` |
+| Reference plane / axis | `pl_<what>`, `ax_<what>` | `ax_j1` |
+| Mate | rename the important ones `m_<what>` | `m_j1-shoulder`, `m_rail-slide` |
+| Global variable | lower-case snake case from the CSV | `ring_pcd` |
+| Exported file | `<subsystem>_<part>_rev<rev>.<ext>` | `act15_disc_revA.pdf`, `act15_disc_revA.step` |
 
-Subsystem slugs: `act15`, `act10`, `link1`, `link2`, `wrist`, `rail`, `carriage`, `stand`, `arm` (top level).
-`<rev>` is the **hardware revision** (v1 is what gets built in January), not Fusion's save number. Put Fusion's version
-number (for example "Fusion v23") in the commit message and the build log when you export, so every STEP can be traced
-to a save.
+Subsystem slugs: `act15`, `act10`, `link1`, `link2`, `wrist`, `rail`, `carriage`, `stand`, `arm`.
 
-## 3. Parameters: CSV to Fusion
+Custom properties on every part (put them in the part template so they exist from the start): `PartNo`,
+`Description`, `Revision`, `Material` (link to the material: `"SW-Material@<part>.SLDPRT"`), `Finish`, `DrawnBy`,
+`CheckedBy`, `Source` (`made` or `purchased`). The drawing title block and the assembly BOM table read these, so the
+BOM in `docs/bom.csv` can be checked against the model.
 
-The CSVs in the repo are the source of truth. Change a number in the CSV (or re-run the script that writes it), then
-load it into Fusion again. Never change a parameter only in Fusion: the analysis scripts read the CSVs.
+## 3. Parameters: CSV to SolidWorks global variables
 
-| Fusion design | CSVs to load | Written by |
-|---|---|---|
-| ACT15 actuator | [`cad/j1-test-stand/parameters.csv`](../cad/j1-test-stand/parameters.csv) | hand; checked by `stand_calcs.py` |
-| STAND J1 test stand | same file (lever, indicator and stand rows) | hand |
-| ACT10 wrist actuator | [`cad/j3-wrist-actuator/parameters.csv`](../cad/j3-wrist-actuator/parameters.csv) (new) | hand, from the cycloid tool's `j3_wrist_10to1` |
-| LINK1 belt 1, LINK2 belt 2 | [`analysis/belts/output/fusion_parameters.csv`](../analysis/belts/output/fusion_parameters.csv) | `analysis/belts/poise_belt_drives.py` (don't edit by hand) |
-| RAIL wall rail, CARRIAGE | [`cad/rail/parameters.csv`](../cad/rail/parameters.csv) (new) | hand, from [rail-and-carriage.md](rail-and-carriage.md) |
-| POISE arm | belts CSV + rail CSV + [`cad/arm-layout/parameters.csv`](../cad/arm-layout/parameters.csv) (new) | hand; link lengths come from the belts CSV |
-| WRIST tool end | none yet: dimensions come from the load cell and probe drawings | |
+The CSVs in the repo are the source of truth, and the arm numbers in them must match
+[`model/poise_arm.toml`](../model/poise_arm.toml) (CI checks this). Never change a value only in SolidWorks: the analysis
+scripts read the CSVs and the TOML.
 
-Notes on the new tables:
-- `cad/arm-layout/parameters.csv` sets `link1_len = b1_center` and `link2_len = b2_center`, so the skeleton follows
-  the belt script. Those are 386.26 mm and 308.91 mm (calculated), not the 0.38 / 0.30 m still in
-  [`model/poise_arm.toml`](../model/poise_arm.toml); update the TOML from the CAD on Jan 5.
-- The rail doc puts the J0 axis **160 mm** out from the block face and J1 **60 mm** above the block centre; the TOML's
-  `turret_offset_y = 0.12` and `turret_offset_z = 0.05` are older assumptions. CAD settles it; then update the TOML.
-- Rows with a **blank expression** are values nobody has sourced yet (GL80 dimensions, HGH20CA block length). The
-  loader skips them and lists them. Fill them from the vendor drawing, never from memory.
+[`cad/solidworks/make_equations.py`](../cad/solidworks/make_equations.py) turns the CSVs into one SolidWorks
+**global-variable file** per subsystem in [`cad/solidworks/equations/`](../cad/solidworks/equations/). Each part and
+assembly **links** to its file, so editing a CSV and re-running the script updates every linked part on rebuild.
 
-### Option A: the loader script (try this first)
+| Equations file | Link it in | Made from | CSV written by |
+|---|---|---|---|
+| `act15.txt` | every ACT15 part and `act15.SLDASM`; every STAND part | [`cad/j1-test-stand/parameters.csv`](../cad/j1-test-stand/parameters.csv) | hand; checked by `stand_calcs.py` |
+| `act10.txt` | ACT10 parts and assembly | [`cad/j3-wrist-actuator/parameters.csv`](../cad/j3-wrist-actuator/parameters.csv) | hand, from the cycloid tool's `j3_wrist_10to1` |
+| `belts.txt` | LINK1 and LINK2 parts and assemblies | [`analysis/belts/output/cad_parameters.csv`](../analysis/belts/output/cad_parameters.csv) | `analysis/belts/poise_belt_drives.py` (don't edit by hand) |
+| `rail.txt` | RAIL and CARRIAGE parts and assemblies | [`cad/rail/parameters.csv`](../cad/rail/parameters.csv) | hand, from [rail-and-carriage.md](rail-and-carriage.md) |
+| `arm.txt` | `arm.SLDASM` and `arm_skeleton.SLDPRT` | belts CSV + rail CSV + [`cad/arm-layout/parameters.csv`](../cad/arm-layout/parameters.csv) | hand; link lengths come from the belts CSV |
 
-[`cad/fusion/LoadPoiseParameters/`](../cad/fusion/LoadPoiseParameters/) is a Fusion script that reads the CSVs above
-and adds or updates user parameters in the open design.
+Each line is one global variable, for example:
 
-1. Open the design (for example *ACT15 actuator*).
-2. **Utilities → Add-Ins → Scripts and Add-Ins** (Shift+S), click **+** next to *My Scripts*, pick the
-   `cad/fusion/LoadPoiseParameters` folder in your clone of the repo.
-3. Run **LoadPoiseParameters**, type the number of the preset for this design (or 0 to pick CSVs yourself).
-4. It shows how many parameters it will add and update, what it skips, and any name or unit conflicts. Click **Yes**.
-5. Check **Modify → Change Parameters**: values should match the CSV.
+```
+"can_id"= "mot_od" + 2 * "can_clear"   'Motor can inner diameter
+```
 
-It never deletes parameters and never changes a parameter's unit. It works out the order itself, so a parameter is
-created after the ones its expression uses, and running it again only changes what differs.
+Plain numbers carry their unit (`92mm`, `30deg`), so a value doesn't depend on the document's unit setting. Rows
+with a blank expression (values nobody has sourced yet, like the GL80 dimensions and the HGH20CA block length) are
+left out and listed when the script runs. Fill them from the vendor drawing, never from memory.
 
-> **Not yet run inside Fusion.** It was written against the documented Fusion API
-> ([UserParameters.add](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/UserParameters_add.htm),
-> [ValueInput.createByString](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/ValueInput_createByString.htm)).
-> The CSV reading and ordering part is tested in CI (`cad/fusion/test_poise_params.py`); the Fusion calls are not. If it
-> fails, the error box shows the traceback: note it in the build log and fall back to option B.
+**After editing a CSV:**
 
-### Option B: by hand
+```bash
+python cad/solidworks/make_equations.py     # rewrites cad/solidworks/equations/*.txt
+pytest -q cad/solidworks                    # same numbers as the CSVs, arm values match poise_arm.toml
+```
 
-**Modify → Change Parameters → +** (User Parameters), then for each row: Name, Unit, Expression, Comment. Enter rows in
-file order (each file lists a parameter after the ones it uses). Fusion has no built-in CSV import for user
-parameters. Unitless rows (tooth counts, pin counts) use **No Units**.
+Then in SolidWorks rebuild (Ctrl+Q). CI fails if a CSV changed and the equations files weren't regenerated.
+
+**Linking a file (do it once per part, in the part template if you like):** *Tools → Equations* (or right-click
+*Equations* in the FeatureManager tree → *Manage Equations*), then **Link to external file** and pick the `.txt`. The
+exact button names move between versions; SolidWorks' help topic
+[Exporting and Linking Equations to External Files](https://help.solidworks.com/2023/English/SolidWorks/sldworks/t_exporting_and_linking_equations.htm)
+has the current steps. Then set a dimension to a global variable by typing `=` in its value box and picking the
+variable. Set **Angular equation units** to *Degrees* in the Equations dialog
+([operators and functions](https://help.solidworks.com/2024/english/SolidWorks/sldworks/r_operators_functions_and_constants.htm)),
+and the document units to **MMGS**.
+
+> **Not yet read by SolidWorks.** The file format is the one SolidWorks writes when it exports equations
+> (`"name"= value 'comment`, CRLF line ends), produced by plain text processing and tested only against the CSVs.
+> Day 1 checks it: make a part, add one global variable by hand, export it, and compare the line with
+> `act15.txt`. If SolidWorks rejects a line, note it in the build log and fix the script; typing the variables by
+> hand from the CSV (in file order) always works.
+
+**Disc profiles** come in as DXF: *File → Open* the design's `disc1.dxf`, choose **Import to existing part / 2D
+sketch** in the DXF/DWG import wizard with units **millimetres**, then extrude to `disc_t`. Details and the layer
+names: [cycloid-cad-import.md](cycloid-cad-import.md).
 
 ## 4. What to export where
 
 | What | When | Where in the repo | Storage |
 |---|---|---|---|
-| STEP of each subsystem | at its checkpoint (section 6) and at freeze | `cad/step/<subsystem>_assembly_v1.step` | Git LFS |
-| STEP of the whole arm | at freeze | `cad/step/arm_assembly_v1.step` | Git LFS |
-| STEP of each machined part | when its drawing is done | `cad/step/<subsystem>_<part>_v1.step` | Git LFS |
-| PDF drawings | machined parts of ACT15 and the stand by Jan 7, the rest as they're drawn | `cad/drawings/<subsystem>_<part>_v1.pdf` | plain Git (small; PDFs are not in `.gitattributes`) |
-| STL | only parts you will actually print | `cad/stl/<subsystem>_<part>_v1.stl` | Git LFS |
-| Disc DXF for the waterjet | already in the repo | `tools/cycloid/designs/j1_shoulder_15to1_revb/` | plain Git |
-| Mass properties | Jan 5, and after any big change | `cad/mass-properties.csv` (columns: component, mass_kg, com_x_mm, com_y_mm, com_z_mm, material, fusion_version) | plain Git |
-| Fusion archive (`.f3z`) of the top-level design | once, at freeze | `cad/f3d/arm_v1.f3z` | Git LFS |
-| Live Fusion models | always | a **public share link** per design in a *Live models* table in [`cad/README.md`](../cad/README.md) | link only |
+| Native SolidWorks files (`cad/sw/**`) | at checkpoints and freeze | `cad/sw/` | Git LFS |
+| **PDF drawings** | when a drawing is released (section 5, [drawings-and-gdt.md](drawings-and-gdt.md)) | `cad/drawings/<subsystem>_<part>_rev<rev>.pdf` | plain Git |
+| STEP of each machined part | with its drawing (the shop or a quote service may want it) | `cad/step/<subsystem>_<part>_rev<rev>.step` | Git LFS |
+| STEP of each subsystem and the arm | at checkpoints and freeze | `cad/step/<subsystem>_assembly_rev<rev>.step` | Git LFS |
+| eDrawings (`.easm`, `.eprt`) of the arm and ACT15 | at freeze | `cad/edrawings/` | Git LFS (open on the Mac with eDrawings) |
+| DXF flat patterns for waterjet/laser | when a plate part's drawing is released | `cad/dxf/<subsystem>_<part>_rev<rev>.dxf` | plain Git |
+| STL | only parts you will print | `cad/stl/<subsystem>_<part>_rev<rev>.stl` | Git LFS |
+| Mass properties | day 17, and after any big change | `cad/mass-properties.csv` (columns: component, mass_kg, com_x_mm, com_y_mm, com_z_mm, material, sw_file) | plain Git |
+| Disc DXF for machining | already in the repo | `tools/cycloid/designs/j1_shoulder_15to1_revb/` | plain Git |
 
-**Git LFS or link?** Commit files at **checkpoints and freeze only**, not every save: the live model and its history
-stay in Fusion, and the share link covers "latest". GitHub Free includes **10 GiB** of LFS storage and 10 GiB of
-bandwidth a month ([GitHub docs](https://docs.github.com/en/billing/concepts/product-billing/git-lfs)); a few dozen
-STEP files and one archive per revision stay far below that. CI does not download LFS files (`actions/checkout` skips
-them by default), so they cost nothing there.
+**Why both LFS and text exports:** GitHub Free includes 10 GiB of LFS storage and 10 GiB of bandwidth a month
+([GitHub docs](https://docs.github.com/en/billing/concepts/product-billing/git-lfs)), plenty for checkpoint commits.
+But Claude cloud sessions and CI can't read LFS files, so the PDFs, the mass-properties CSV, the parameter CSVs and the
+build log are what let the analysis scripts (and any reviewer) check the CAD.
 
-**Text exports matter for reviews.** Claude cloud sessions can't download LFS files, so a STEP is invisible to them.
-The mass-properties CSV, PDF drawings, interference notes in the build log and updated parameter CSVs are what let
-the analysis scripts (and any reviewer) check the CAD.
-
-To export a STEP: right-click the component in the browser → **Save As STEP**, or **File → Export → STEP**. For a
-linked subsystem, export from its own design so it doesn't carry the skeleton.
+PDF from SolidWorks: *File → Save As → Adobe PDF* from the drawing. STEP: *File → Save As → STEP AP214* (or AP242
+if offered, which can carry the GD&T as semantic PMI only if you used MBD; plain AP214 geometry is fine here).
 
 ## 5. Day by day
 
-Each day ends with a Fusion save with a short description ("D3: discs and cams") and a line in
-[`build-log.md`](build-log.md). Commit to the repo only at checkpoints.
+Each day ends with a save and a line in [`build-log.md`](build-log.md) (what you did, actual hours, anything that
+didn't work). Commit to the repo only at checkpoints.
+
+Assumptions: about **4 to 6 hours a day**, Dec 24, 25, 31 and Jan 1 off, and that you've made SolidWorks parts and
+drawings before (if not, add about 6 h across days 1 and 7 for the first drawing). The **rail and carriage move to
+after the freeze**: nothing on the arm depends on them except the J0 mounting face, and it frees the time the drawings
+need.
 
 | Day | Date | Work | Done when | Est. h | Actual h |
 |---|---|---|---|---:|---:|
-| 1 | Thu Dec 17 | **Setup.** Create the POISE project and folders (section 1). Check Simulation is available. Clone the repo, run `LoadPoiseParameters` in an empty test design with each preset, log whether it works. Run `ImportCycloidCSV` and Insert DXF once with the Rev B `disc1.dxf` (both are untested in Fusion). Download vendor models: M8325s (ODrive), 61903, 61801, 61808 bearings, HGR20 rail + HGH20CA block, Optibelt pulleys if available. | Project exists, both scripts tried (results in the build log), purchased models in *90 Purchased* | 3 | |
-| 2 | Fri Dec 18 | **ACT15, motor side.** Load parameters. Motor (purchased or envelope), motor plate (part 1), motor can + bulkhead (part 2) with the 16 ring-pin bores on `ring_pcd`, lock port. | Parts 1 and 2 fully driven by parameters; change `mot_od` and the can follows | 4.5 | |
-| 3 | Sat Dec 19 | **ACT15, gear train.** Insert `disc1.dxf` in its own component, extrude `disc_t`; second disc as a copy turned 180° (the report says that's valid). Input shaft with two cams at `ecc`, 180° apart (part 4). Lock ring (part 3). 61903 bearings on the cams. Ring and output pins (part 10). | Discs sit on the cams with the right eccentricity; Measure across lobe tips = `disc_od` (74.76 mm) | 5 | |
-| 4 | Sun Dec 20 | **ACT15, output side.** Pin support ring (6), output carrier with the 61801 recess and hub (7), end cap with the 61808 seat and circlip grooves (8), spacers (9), 61808 pair, output face (6× M4 + 2× Ø4 dowels on `hub_bc`). | Every part in [test-stand-design.md section 4](test-stand-design.md#4-housing-concept-parts-to-cad-in-fusion) exists | 4.5 | |
-| 5 | Mon Dec 21 | **ACT15 check.** Joints: revolute input, revolute output, and a Motion Link input:output = 15:1 so you can drive it. **Inspect → Interference** on the whole actuator; check each 0.5 mm running gap; Section Analysis through the axis vs [`stackup.svg`](../cad/j1-test-stand/stackup.svg). Physical material on every part; note the mass vs the 0.90 kg estimate. Export STEP. **Checkpoint C1.** | No interference; stack-up length within 1 mm of `calcs.md`; STEP committed | 4 | |
-| 6 | Tue Dec 22 | **Disc FEA** per [fea-plan.md](fea-plan.md): LC2 load set from `fea_loads.py`, 7075-T6 (or whatever the material decision is), mesh convergence, fill in the results tables with solved numbers only. **Checkpoint C2.** | fea-plan results tables filled from real solves | 5 | |
-| 7 | Wed Dec 23 | **STAND J1 test stand.** New design, link ACT15 in. Base plate, upright (`mot_plate_t`), lever (`lever_r`, `lever_t`, `lever_h`), load link and turnbuckle mount for the S-beam cell, unloaded indicator arm at `ind_r`, input lock pin access, Prony brake clamp. Axis at `axis_h`. **Checkpoint C3.** | You can trace every test in test-stand-design.md section 7 on the model; STEP committed | 5 | |
+| 1 | Thu Dec 17 | **Setup.** Pick where SolidWorks runs (section 0) and install. Check Simulation and Toolbox under Add-Ins. Make the templates: part (MMGS, Degrees for equations, the custom properties of section 2), assembly, and drawing (**ANSI** drafting standard, third-angle, B-size sheet format with the title block and general tolerance block from [drawings-and-gdt.md §1](drawings-and-gdt.md#1-drawing-standard-and-template)). Run `make_equations.py`, link `act15.txt` into a test part and do the format check from section 3. Import the Rev B `disc1.dxf` once. Download vendor models into `90-purchased/`. | SolidWorks runs, templates saved in `cad/sw/templates/`, equations file and DXF import tried (results in the build log) | 6 | |
+| 2 | Fri Dec 18 | **ACT15, motor side.** Motor (purchased or envelope), motor plate (part 1), motor can + bulkhead (part 2) with the 16 ring-pin bores on `ring_pcd`, lock port. Add the locating pilots proposed in [drawings-and-gdt.md §3](drawings-and-gdt.md#3-act15-parts-datums-and-gdt) as you go. | Parts 1 and 2 driven by global variables; change `mot_od` and the can follows | 4.5 | |
+| 3 | Sat Dec 19 | **ACT15, gear train.** Disc from `disc1.dxf`, extruded `disc_t`; second disc as a second instance turned 180° (the report says that's valid). Input shaft with two cams at `ecc`, 180° apart (part 4). Lock ring (part 3). 61903 bearings on the cams. Ring and output pins (part 10). | Discs sit on the cams with the right eccentricity; Measure across lobe tips = `disc_od` (74.76 mm) | 5 | |
+| 4 | Sun Dec 20 | **ACT15, output side.** Pin support ring (6), output carrier with the 61801 recess and hub (7), end cap with the 61808 seat and circlip grooves (8), spacers (9), 61808 pair, output face (6× M4 + 2× Ø4 dowels on `hub_bc`). | Every part in [test-stand-design.md §4](test-stand-design.md#4-housing-concept-parts-to-cad) exists | 4.5 | |
+| 5 | Mon Dec 21 | **ACT15 check.** Mates: concentric + coincident for each bearing, a **Gear mate** 15:1 between input and output so you can drive it. *Tools → Evaluate → Interference Detection* on the whole actuator; check each 0.5 mm running gap; a section view through the axis vs [`stackup.svg`](../cad/j1-test-stand/stackup.svg). Material on every part; note the mass vs the 0.90 kg estimate. Export STEP. **Checkpoint C1.** | No interference; stack-up length within 1 mm of `calcs.md`; STEP committed | 4 | |
+| 6 | Tue Dec 22 | **Disc FEA** per [fea-plan.md](fea-plan.md) in SolidWorks Simulation (or Fusion, section 0): LC2 load set from `fea_loads.py`, 7075-T6 (or the material decision), mesh convergence, fill in the results tables with solved numbers only. **Checkpoint C2.** | fea-plan results tables filled from real solves | 5 | |
+| 7 | Wed Dec 23 | **ACT15 tolerancing, then drawings 1.** Work the two stack-ups in [drawings-and-gdt.md §4](drawings-and-gdt.md#4-tolerance-stack-ups-to-do-before-releasing-act15) (axial running gaps; ring-pin circle vs input axis) and settle the fits. Draw the three hardest parts: **disc** (5), **end cap** (8), **can + bulkhead** (2) with datums, fits and GD&T. | Stack-ups written up in `docs/act15-tolerance-stackup.md`; three drawings pass the checklist in [drawings-and-gdt.md §6](drawings-and-gdt.md#6-drawing-checklist) | 6.5 | |
 | | Dec 24, 25 | off | | | |
-| 8 | Sat Dec 26 | **Turret (J0) and shoulder.** In *POISE arm*: load parameters, draw the skeleton (rail axis, J0 axis, J1 axis, layout pose). Link ACT15 three times: J0 (vertical axis, output up), J1 and J2 drive side by side on the J1 axis with `drive_gap`. Turret bracket that carries both on the J0 output, with the J1 output free to swing link 1. Check the 61808 pair's moment loading against the real link offset (test-stand-design.md section 3). | Three actuators placed on the skeleton; turret bracket modelled | 5 | |
-| 9 | Sun Dec 27 | **ACT10 wrist actuator.** Same layout as ACT15, scaled: load its CSV, fill the blank GL80 rows from the CubeMars drawing, insert `j3_wrist_10to1/disc1.dxf`, pick the eccentric and output bearings (none chosen yet: note the picks in the build log). Keep the 30 mm hollow shaft clear for cables. | ACT10 exists with no blank parameters; mass vs the 0.70 kg estimate noted | 5 | |
-| 10 | Mon Dec 28 | **LINK1 belt 1.** Load the belts CSV. Small 30T pulley on 2× 6804 on the Ø20 stub fixed to link 1, bolted to the J2 drive's output face; 60T pulley at the elbow (pocketed between hub and teeth); belt as a 25 mm band on the pitch circles at `b1_center`; slotted backside idler with `b1_idler_travel`. Link 1 structure (plate pair or tube) between the J1 output face and the elbow bearings. Needs the **reach decision**. | Belt wraps both pulleys at the calculated centre; idler slot covers the travel; no rub between belt and link | 5 | |
-| 11 | Tue Dec 29 | **LINK2 belt 2.** Same pattern: 24T on 2× 6803 on the Ø17 stub at the elbow driven by ACT10, 48T at the wrist, 9 mm belt at `b2_center`, idler. ACT10 body fixed to link 1. Link 2 structure. | Same checks as belt 1 | 4.5 | |
-| 12 | Wed Dec 30 | **WRIST tool end.** J3 joint bearings, output encoder magnet and board, load cell (SparkFun TAL220 10 kg bar proposed in the BOM, FRC-1; get its drawing), tool holder, ultrasound probe placeholder (Ø36 mm as in the viewer, assumed; `tool_len` to the tip). Run a quick Motion Link check of the belt coupling (J1 moves → elbow angle changes by 1/`belt1_ratio`). **Checkpoint C4.** | Arm from J0 to probe tip modelled; belt coupling behaves as in [belt-drives.md](belt-drives.md) | 3.5 | |
+| 8 | Sat Dec 26 | **ACT15 drawings 2.** Output carrier (7), input shaft (4), lock ring (3), pin support ring (6), motor plate (1), spacers (9, one tabulated drawing). Assembly drawing of ACT15 with a BOM table and balloons. | All 8 ACT15 part drawings + assembly drawing exported as PDF to `cad/drawings/` | 6 | |
+| 9 | Sun Dec 27 | **STAND J1 test stand.** New assembly, ACT15 inserted. Base plate, upright (`mot_plate_t`), lever (`lever_r`, `lever_t`, `lever_h`), load link and turnbuckle mount for the S-beam cell, unloaded indicator arm at `ind_r`, input lock pin access, Prony brake clamp. Axis at `axis_h`. **Checkpoint C3.** | You can trace every test in test-stand-design.md §7 on the model; STEP committed | 5 | |
+| 10 | Mon Dec 28 | **Stand drawings + J1 drawing pack.** About 5 plate/bar drawings (base, upright, lever, load-link mount, indicator arm): face/edge/edge datums, bolt pattern positions, perpendicularity of the upright to the base. Re-check all ACT15 drawings against the checklist with fresh eyes. **Checkpoint C3b: J1 drawing pack, rev A.** | Every machined ACT15 and stand part has a PDF drawing; DXFs for the plate parts | 5 | |
+| 11 | Tue Dec 29 | **Turret (J0) and shoulder.** `arm.SLDASM`: link `arm.txt`, draw the skeleton (rail axis, J0 axis, J1 axis, layout pose). Insert ACT15 three times: J0 (vertical axis, output up), J1 and J2 drive side by side on the J1 axis with `drive_gap`. Turret bracket that carries both on the J0 output. Check the 61808 pair's moment loading against the real link offset (test-stand-design.md §3). | Three actuators placed on the skeleton; turret bracket modelled | 5 | |
+| 12 | Wed Dec 30 | **ACT10 wrist actuator.** Copy ACT15's parts with *Pack and Go* into `11-act10/`, relink to `act10.txt`, fill the blank GL80 rows from the CubeMars drawing, insert `j3_wrist_10to1/disc1.dxf`, pick the eccentric and output bearings (note the picks in the build log). Keep the 30 mm hollow shaft clear for cables. | ACT10 exists with no blank parameters; mass vs the 0.70 kg estimate noted | 5 | |
 | | Dec 31, Jan 1 | off | | | |
-| 13 | Sat Jan 2 | **RAIL wall rail.** Load the rail CSV. Two 2080 extrusions against a wall reference plane with stud lines every `stud_oc`; HGR20 rails at `rail_spacing`; lag screws at `lag_off` (check head clearance to the 44 mm blocks); NEMA 23 + 20T pulley at one end, idler on a slotted mount at the other, 15 mm belt; limit and overtravel switches, bumpers, end blocks. Needs the **wall type** for the anchors (model the rest anyway). | Carriage travel in the model = `rail_travel` (640 mm) between the limit switches | 5 | |
-| 14 | Sun Jan 3 | **CARRIAGE.** Plate (`car_len` × `car_wid` × `car_t`), 4 HGH20CA blocks on `blk_pitch` × `rail_spacing`, J0 shelf (`shelf_depth`) with gussets, belt clamps, trip dogs, drag chain envelope. Static stress check of the shelf under the 38.3 N·m worst moment (rail doc section 5, calculated). **Checkpoint C5.** | Shelf deflection and stress from a real solve noted in rail-and-carriage.md | 4.5 | |
-| 15 | Mon Jan 4 | **Full assembly.** Link RAIL and CARRIAGE into *POISE arm*. Joints: slider (rail, limits 0 to 640 mm), J0 to J3 revolutes with the `lim_*` limits, Motion Links for both belts. Drive each joint through its range: interference at the extremes, belt and cable clearance, probe reaches the phantom zone in the [workspace study](../software/studies/output/workspace_results.md). Pick a spot for the electronics box. | No interference across the joint ranges you need; list of collisions and the limit each one sets | 5 | |
-| 16 | Tue Jan 5 | **Feed CAD back.** Export `cad/mass-properties.csv`. Update `model/poise_arm.toml` (masses, link lengths, offsets), then re-run `analysis/sizing`, `analysis/belts`, `analysis/rail` and `software/studies/workspace_reach.py`. Compare torques with the estimate-based ones. **Checkpoint C6.** | Every TOML value tagged `[cad]`, scripts re-run, torque changes listed | 4 | |
-| 17 | Wed Jan 6 | **Fix list.** Whatever day 16 broke (for example a joint torque above a motor's rating with the real masses), plus anything left from earlier days. Buffer if nothing broke. | Fix list empty or each item filed as an issue | 4 | |
-| 18 | Thu Jan 7 | **Drawings for ordering.** PDF drawings of every machined ACT15 and stand part: fits (H7, k5), the match-drilled ring pin note, thread callouts, material. These are what January's build needs first. | One PDF per machined part in `cad/drawings/` | 5 | |
-| 19 | Fri Jan 8 | **Printed parts and BOM.** STL for printed parts (covers, spacers, cable guides; depends on whether you have a printer at home). Update `docs/bom.csv` from the CAD: fasteners counted, bearing and pulley quantities, anything CAD added or removed. **Checkpoint C7.** | BOM matches the model; STLs committed | 4 | |
-| 20 | Sat Jan 9 | **Freeze prep.** Export all subsystem STEPs and the arm STEP, the `.f3z` archive, share links in `cad/README.md`, PR into main, tag `design-freeze-v1` after merge. **Checkpoint C8.** | PR merged, tag pushed, M1 milestone closed | 3 | |
+| 13 | Sat Jan 2 | **LINK1 belt 1.** Link `belts.txt`. 30T pulley on 2× 6804 on the Ø20 stub fixed to link 1, bolted to the J2 drive's output face; 60T pulley at the elbow; belt as a 25 mm band on the pitch circles at `b1_center`; slotted backside idler with `b1_idler_travel`. Link 1 structure between the J1 output face and the elbow bearings. Needs the **reach decision**. | Belt wraps both pulleys at the calculated centre; idler slot covers the travel; no rub between belt and link | 5 | |
+| 14 | Sun Jan 3 | **LINK2 belt 2.** Same pattern: 24T on 2× 6803 on the Ø17 stub at the elbow driven by ACT10, 48T at the wrist, 9 mm belt at `b2_center`, idler. ACT10 body fixed to link 1. Link 2 structure. | Same checks as belt 1 | 4.5 | |
+| 15 | Mon Jan 4 | **WRIST tool end.** J3 joint bearings, output encoder magnet and board, load cell (TAL220 proposed, BOM FRC-1; get its drawing), tool holder, probe placeholder (Ø36 mm, assumed; `tool_len` to the tip). Gear mates for the belts (J1 moves → elbow angle changes by 1/`belt1_ratio`). **Checkpoint C4.** | Arm from J0 to probe tip modelled; belt coupling behaves as in [belt-drives.md](belt-drives.md) | 3.5 | |
+| 16 | Tue Jan 5 | **Full arm assembly (turret to tool).** Limit angle mates from `lim_*`. Drive each joint through its range: interference at the extremes, belt and cable clearance, probe reaches the phantom zone in the [workspace study](../software/studies/output/workspace_results.md). The J0 face is the interface the carriage will meet later. Pick a spot for the electronics box. | No interference across the joint ranges you need; list of collisions and the limit each one sets | 4 | |
+| 17 | Wed Jan 6 | **Feed CAD back.** *Tools → Evaluate → Mass Properties* per subassembly into `cad/mass-properties.csv`. Update `model/poise_arm.toml` (masses, link lengths, offsets), then re-run the scripts in [design-summary.md](design-summary.md). Compare torques with the estimate-based ones. Carriage masses stay estimates until the rail CAD. **Checkpoint C6.** | Every arm value in the TOML tagged `[cad]`, scripts re-run, torque changes listed | 4 | |
+| 18 | Thu Jan 7 | **Fix list.** Whatever day 17 broke (for example a joint torque above a motor's rating with the real masses), and any drawing that changed because of it (bump to rev B only if it was already sent out). Buffer if nothing broke. | Fix list empty or each item filed as an issue | 4 | |
+| 19 | Fri Jan 8 | **Printed parts and BOM.** STL for printed parts (depends on whether you have a printer at home). Update `docs/bom.csv` from the assembly BOM table: fasteners counted, bearing and pulley quantities, anything CAD added or removed. **Checkpoint C7.** | BOM matches the model; STLs committed | 4 | |
+| 20 | Sat Jan 9 | **Freeze prep.** Export subsystem and arm STEPs, eDrawings, commit `cad/sw/`, PR into main, tag `design-freeze-v1` after merge. **Checkpoint C8.** | PR merged, tag pushed, M1 milestone closed | 3 | |
 | | Sun Jan 10 | buffer; **M1 Design freeze** | | 0 to 3 | |
-| | | | **Total** | **≈ 89** | |
+| | | | **Total to the freeze** | **≈ 94** | |
 
-The order is by dependency: ACT15 first because J1 is built and tested first (Phase 2) and it sets the turret and
-link 1 interfaces; FEA and the stand next because they finish everything needed to order J1; then outwards along the
-arm; the rail last because nothing on the arm depends on it except the J0 mounting face.
+**What changed from the Fusion plan (≈ 89 h):** **+15.5 h** for SolidWorks setup and templates (+3), the ACT15
+stack-ups and GD&T drawings (+7.5 over the half day of basic drawings the old plan had) and the stand drawings (+5);
+**−10.5 h** by moving the rail and carriage after the freeze and shortening the full assembly that no longer includes
+them. Net about 94 h, about 4.7 h a day. Add about **44 h after the freeze** for the remaining drawings and the rail
+([section 7](#7-after-the-freeze)), so the whole CAD and drawing job is about **138 h**, not 89.
 
-If you fall behind, cut in this order: day 19 STLs → day 14 shelf sim (hand calc instead) → day 12 detail. Never cut
-days 2 to 7: they are what Phase 2 builds from.
+If you fall behind, cut in this order: day 19 STLs → day 15 detail → day 12 ACT10 detail (envelope only). Never cut
+days 2 to 10: they are what the J1 build and the drawing portfolio come from.
 
 ## 6. Checkpoints and GitHub issues
 
-Each checkpoint is one branch and one pull request that closes or updates the issue. Use a branch per checkpoint
-(`cad/act15-v1`, `cad/stand-v1`, ...) and write "Closes #11" in the PR description.
+Each checkpoint is one branch and one pull request (`cad/act15-revA`, `cad/stand-revA`, ...) with "Closes #11" or
+"Part of #14" in the description.
 
 | Checkpoint | Day | Issue | Commit | Tag |
 |---|---|---|---|---|
-| C1 ACT15 modelled, no interference | 5 (Dec 21) | [#11 CAD: J1 cycloidal gearbox v1](https://github.com/iyeravyukt/poise/issues/11) | `cad/step/act15_assembly_v1.step`, build log | `gearbox-v1` |
-| C2 Disc FEA done | 6 (Dec 22) | [#12 FEA: cycloidal disc stress and deflection](https://github.com/iyeravyukt/poise/issues/12) | filled tables in `docs/fea-plan.md`, result plots as SVG or PDF | |
-| C3 Test stand modelled | 7 (Dec 23) | [#13 CAD: single-joint test stand](https://github.com/iyeravyukt/poise/issues/13) | `cad/step/stand_assembly_v1.step` | |
-| C4 Arm J0 to tool modelled | 12 (Dec 30) | [#9 Size J2/J3 belts and pulleys](https://github.com/iyeravyukt/poise/issues/9) (CAD confirms the fit), progress on [#14](https://github.com/iyeravyukt/poise/issues/14) | link, actuator and wrist STEPs | |
-| C5 Rail and carriage modelled | 14 (Jan 3) | progress on [#14 CAD: full arm and rail assembly](https://github.com/iyeravyukt/poise/issues/14) | rail and carriage STEPs, shelf result in rail doc | |
-| C6 CAD masses fed back | 16 (Jan 5) | [#6 Joint torque sizing](https://github.com/iyeravyukt/poise/issues/6), [#5 Requirements](https://github.com/iyeravyukt/poise/issues/5) (reach as built) | `cad/mass-properties.csv`, updated `model/poise_arm.toml`, re-run script outputs | |
-| C7 BOM from CAD | 19 (Jan 8) | [#16 BOM v1](https://github.com/iyeravyukt/poise/issues/16) | `docs/bom.csv`, drawings, STLs | |
-| C8 Design freeze | 20 (Jan 9) | closes [#14](https://github.com/iyeravyukt/poise/issues/14), milestone **M1 Design freeze** | arm STEP, `.f3z`, share links | `design-freeze-v1` |
+| C1 ACT15 modelled, no interference | 5 (Dec 21) | [#11 CAD: J1 cycloidal gearbox v1](https://github.com/iyeravyukt/poise/issues/11) | `cad/sw/10-act15/`, STEP, build log | |
+| C2 Disc FEA done | 6 (Dec 22) | [#12 FEA: cycloidal disc stress and deflection](https://github.com/iyeravyukt/poise/issues/12) | filled tables in `docs/fea-plan.md`, plots as SVG or PDF | |
+| C3 Test stand modelled | 9 (Dec 27) | [#13 CAD: single-joint test stand](https://github.com/iyeravyukt/poise/issues/13) | `cad/sw/40-stand/`, STEP | |
+| C3b J1 drawing pack rev A | 10 (Dec 28) | closes #11 and #13 | `cad/drawings/act15_*_revA.pdf`, `stand_*_revA.pdf`, DXFs, `docs/act15-tolerance-stackup.md` | `gearbox-revA` |
+| C4 Arm J0 to tool modelled | 15 (Jan 4) | [#9 Size J2/J3 belts and pulleys](https://github.com/iyeravyukt/poise/issues/9) (CAD confirms the fit), progress on [#14](https://github.com/iyeravyukt/poise/issues/14) | link, actuator and wrist files | |
+| C6 CAD masses fed back | 17 (Jan 6) | [#6 Joint torque sizing](https://github.com/iyeravyukt/poise/issues/6), [#5 Requirements](https://github.com/iyeravyukt/poise/issues/5) (reach as built) | `cad/mass-properties.csv`, updated `model/poise_arm.toml`, re-run outputs | |
+| C7 BOM from CAD | 19 (Jan 8) | [#16 BOM v1](https://github.com/iyeravyukt/poise/issues/16) | `docs/bom.csv`, STLs | |
+| C8 Design freeze | 20 (Jan 9) | milestone **M1 Design freeze**; #14 stays open for the rail | arm STEP, eDrawings, `cad/sw/` | `design-freeze-v1` |
 
 Not CAD, but due in the same milestone: [#15 Wiring and e-stop diagram](https://github.com/iyeravyukt/poise/issues/15)
-(day 15 gives the electronics box location and cable lengths).
+(day 16 gives the electronics box location and cable lengths).
+
+## 7. After the freeze
+
+Before each subsystem is machined (Phase 3), not by Jan 10. Estimates, same basis as above.
+
+| Work | Drawings (about) | Est. h |
+|---|---:|---:|
+| RAIL wall rail model (was day 13): extrusions, HGR20 at `rail_spacing`, lag screws at `lag_off`, NEMA 23 drive, switches | | 5 |
+| CARRIAGE model + shelf stress check in Simulation (was day 14) | | 4.5 |
+| ACT10 drawings (copied from ACT15's, then edited) | 8 | 10 |
+| Turret bracket, link 1 and 2 structures, belt stubs, idler brackets, bored-out pulleys | 9 | 12 |
+| Wrist: J3 output hub, load cell adaptor, tool holder | 3 | 4 |
+| Rail and carriage plates, end blocks, motor and idler mounts | 7 | 6 |
+| Checking pass and arm assembly drawing | | 2.5 |
+| **Total** | **≈ 27** | **≈ 44** |
 
 ## Decisions with deadlines
 
-These are open in the other design docs. Each one has a day it blocks; until then, model with the proposal.
+Open in this plan or the other design docs. Until each is decided, model with the proposal.
 
 | Decision | Proposal (from) | Blocks | Decide by |
 |---|---|---|---|
+| Where SolidWorks runs (lab machine, Parallels on the Mac, Windows PC) | Try a Georgia Tech machine first, Parallels second (section 0) | Day 1 | Dec 17 |
+| Freeze scope: rail and carriage after the freeze | Yes, as planned here | Days 11 to 20 | Dec 17 |
 | Can the M8325s rotor bearings take ~226 N radial (calculated)? Ask ODrive | If no: add a bulkhead bearing and a flexible coupling ([test-stand-design.md](test-stand-design.md)) | Day 3 shaft design | Dec 19 |
 | Disc material | 7075-T6, Rev B geometry ([disc-material-trade-study.md](disc-material-trade-study.md)) | Day 6 FEA material | Dec 22 |
-| Reach: L1/L2 | 1000-5M + 800-5M belts, 0.815 m reach ([belt-drives.md](belt-drives.md)); or 950-5M for ~0.79 m | Day 10 link 1 | Dec 28 |
-| Wall type and location | Wood studs 16 in o.c. (assumed, [rail-and-carriage.md](rail-and-carriage.md)) | Day 13 anchors only | Jan 2 |
-| Load cell part | SparkFun TAL220 10 kg straight bar ([bom.csv](bom.csv) FRC-1, proposed) | Day 12 tool end | Dec 30 |
+| Disc profile tolerance the Invention Studio can hold | Profile 0.02 mm ([drawings-and-gdt.md §3](drawings-and-gdt.md#3-act15-parts-datums-and-gdt)); if they can't, outsource the discs or open up the profile clearance in the cycloid tool | Day 7 disc drawing | Dec 23 |
+| Ring-pin hole fit (pins roll or are held) | F7 holes with m6 pins ([drawings-and-gdt.md §2](drawings-and-gdt.md#2-proposed-fits)) | Day 7 | Dec 23 |
+| Reach: L1/L2 | 1000-5M + 800-5M belts, 0.815 m reach ([belt-drives.md](belt-drives.md)); or 950-5M for ~0.79 m | Day 13 link 1 | Jan 2 |
+| Load cell part | SparkFun TAL220 10 kg straight bar ([bom.csv](bom.csv) FRC-1, proposed) | Day 15 tool end | Jan 4 |
 | 3D printer at home? | Assumed no: printed parts go to the Invention Studio | Day 19 STLs | Jan 7 |
+| Wall type and location | Wood studs 16 in o.c. (assumed, [rail-and-carriage.md](rail-and-carriage.md)) | Rail model, after the freeze | before the rail CAD |

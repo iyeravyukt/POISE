@@ -1,4 +1,4 @@
-"""Export the load set for a Fusion static stress study of one cycloidal disc.
+"""Export the load set for a static stress study of one cycloidal disc (SolidWorks or Fusion).
 
 For a chosen crank angle this writes every force that acts on disc 1, in the
 disc's own frame (the same frame as ``disc1.dxf``: origin at the disc centre,

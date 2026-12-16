@@ -1,0 +1,35 @@
+"htd_pitch"= 5mm   'HTD 5M pitch
+"htd_pd_od"= 1.14mm   'PD minus OD, HTD 5M (Optibelt catalogue)
+"htd_tooth_h"= 2.06mm   'belt tooth height, approx. root = OD - 2h
+"b1_z_drive"= 30   'Belt 1: shoulder (J2 drive) -> elbow: small pulley teeth
+"b1_z_driven"= 60   'joint pulley teeth
+"b1_width"= 25mm   'belt width
+"b1_belt_len"= 1000mm   'Gates PowerGrip HTD 1000-5M-25
+"b1_center"= 386.26mm   'nominal joint-to-joint distance (= link length), from script
+"b1_stub_dia"= 20mm   'stub axle under the small pulley
+"b1_brg_od"= 32mm   'SKF 61804-2RS1 (6804-2RS), two per pulley
+"b1_brg_w"= 7mm   'bearing width
+"b1_idler_od"= 40mm   'backside idler sleeve OD (check belt makers minimum)
+"b1_idler_travel"= 25mm   'idler slot travel, calc. max deflection + 3 mm
+"b2_z_drive"= 24   'Belt 2: elbow (J3 drive) -> wrist: small pulley teeth
+"b2_z_driven"= 48   'joint pulley teeth
+"b2_width"= 9mm   'belt width
+"b2_belt_len"= 800mm   'Gates PowerGrip HTD 800-5M-09
+"b2_center"= 308.91mm   'nominal joint-to-joint distance (= link length), from script
+"b2_stub_dia"= 17mm   'stub axle under the small pulley
+"b2_brg_od"= 26mm   'SKF 61803-2RS1 (6803-2RS), two per pulley
+"b2_brg_w"= 5mm   'bearing width
+"b2_idler_od"= 32mm   'backside idler sleeve OD (check belt makers minimum)
+"b2_idler_travel"= 22mm   'idler slot travel, calc. max deflection + 3 mm
+"b1_face"= "b1_width" + 2mm   'pulley tooth face, belt + 2 mm (check pulley drawing)
+"b1_pd_drive"= "b1_z_drive" * "htd_pitch" / pi   'pitch dia, small
+"b1_pd_driven"= "b1_z_driven" * "htd_pitch" / pi   'pitch dia, joint
+"b2_face"= "b2_width" + 2mm   'pulley tooth face, belt + 2 mm (check pulley drawing)
+"b2_pd_drive"= "b2_z_drive" * "htd_pitch" / pi   'pitch dia, small
+"b2_pd_driven"= "b2_z_driven" * "htd_pitch" / pi   'pitch dia, joint
+"b1_od_drive"= "b1_pd_drive" - "htd_pd_od"   'outside dia, small
+"b1_od_driven"= "b1_pd_driven" - "htd_pd_od"   'outside dia, joint
+"b2_od_drive"= "b2_pd_drive" - "htd_pd_od"   'outside dia, small
+"b2_od_driven"= "b2_pd_driven" - "htd_pd_od"   'outside dia, joint
+"b1_root_drive"= "b1_od_drive" - 2 * "htd_tooth_h"   'approx. groove-bottom dia, small
+"b2_root_drive"= "b2_od_drive" - 2 * "htd_tooth_h"   'approx. groove-bottom dia, small
