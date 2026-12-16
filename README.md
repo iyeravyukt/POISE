@@ -100,6 +100,7 @@ Detailed plan with exit criteria: [roadmap](docs/roadmap.md). Progress is record
 cad/          Fusion exports: STEP, STL and PDF drawings (Git LFS)
 firmware/     C++ microcontroller firmware (PlatformIO)
 software/     Laptop-side kinematics, motion planning and force control
+model/        Arm parameter file, generated URDF and browser 3D viewer (placeholder geometry)
 analysis/     MATLAB processing scripts, FEA and sizing calculations
 tools/        Python design tools (cycloid/: cycloidal disc generator, DXF/CSV for Fusion, load checks)
 test-data/    raw/ measurements and processed/ results

@@ -1,0 +1,148 @@
+# POISE arm parameters: the single source for the URDF, the 3D viewer and the
+# laptop-side kinematics/statics (software/src/poise/params.py loads this file).
+#
+# EVERY NUMBER HERE IS A PLACEHOLDER until it comes out of the Fusion CAD.
+# Each value is tagged:
+#   [estimate]  copied from the torque-sizing estimates (analysis/sizing/poise_sizing.py,
+#               DEFAULT_PARAMS); a test keeps the two in step
+#   [assumed]   picked for this model only, no source; replace from CAD
+#
+# Units: metres, kilograms, degrees (converted to radians on load).
+# Frames follow software/src/poise/geometry.py: x along the rail, y out of the
+# wall, z up; origin on the rail axis at the rail's home position.
+
+[meta]
+name = "poise"
+status = "placeholder"
+note = "Dimensions and masses are estimates or assumptions, not CAD. Do not quote them as specs."
+
+[geometry]
+link1 = 0.38            # [estimate] J1 axis to J2 axis (sizing L1)
+link2 = 0.30            # [estimate] J2 axis to J3 axis (sizing L2)
+tool = 0.12             # [estimate] J3 axis to tool tip: load cell + holder + probe (sizing L_tool)
+shoulder_offset = 0.05  # [estimate] J1 axis forward of the J0 axis (sizing j0_to_j1_offset)
+shoulder_height = 0.10  # [assumed] J1 axis above the turret base
+turret_offset_y = 0.12  # [assumed] J0 axis distance out from the rail axis
+turret_offset_z = 0.05  # [assumed] turret base height above the rail axis
+
+[limits]
+# [lower, upper]. Rail in metres, rotary joints in degrees.
+rail = [0.0, 1.0]           # [assumed] 1.0 m of travel; real travel not chosen yet
+turret = [-170.0, 170.0]    # [assumed] leaves room for a hard stop and cable wrap
+shoulder = [-90.0, 90.0]    # [estimate] sizing pose range th1
+elbow = [-150.0, 150.0]     # [estimate] sizing pose range q2
+wrist = [-120.0, 120.0]     # [estimate] sizing pose range q3
+
+[belts]
+# Tooth counts on the J2 and J3 belt drives (sizing: 20T -> 40T on both).
+drive2_teeth = 20           # [estimate]
+driven2_teeth = 40          # [estimate]
+drive3_teeth = 20           # [estimate]
+driven3_teeth = 40          # [estimate]
+wrist_drive_on_link1 = true # J3 actuator body fixed to link 1 at the elbow (agreed concept)
+
+# ---------------------------------------------------------------------------
+# Masses. Each element sits on one body and has a simple shape used for its
+# inertia. `at` is the distance of its centre along the body from the body's
+# proximal joint (link1 from J1, link2 from J2, tool from J3). For carriage and
+# turret, `at` is measured from the J0 axis along the arm direction.
+# Shapes: "rod" (slender, along the body, length = `length`),
+#         "cylinder" (axis along the joint axes, radius + length),
+#         "point" (no own inertia).
+# ---------------------------------------------------------------------------
+
+[[mass]]
+name = "carriage_and_j0"            # carriage plate, J0 actuator, rail bearing blocks
+body = "carriage"
+kg = 2.5                            # [estimate] sizing carriage_and_j0_mass
+at = 0.0
+shape = "point"
+
+[[mass]]
+name = "j1_actuator"
+body = "turret"
+kg = 0.90                           # [estimate] sizing base_masses
+at = 0.06
+shape = "point"
+
+[[mass]]
+name = "j2_drive_actuator"
+body = "turret"
+kg = 0.90                           # [estimate]
+at = 0.06
+shape = "point"
+
+[[mass]]
+name = "turret_structure"
+body = "turret"
+kg = 0.80                           # [estimate]
+at = 0.03
+shape = "point"
+
+[[mass]]
+name = "link1_structure_and_belt1"
+body = "link1"
+kg = 0.50                           # [estimate]
+at = 0.19
+shape = "rod"
+length = 0.38
+
+[[mass]]
+name = "j3_drive_actuator_at_elbow"
+body = "link1"
+kg = 0.70                           # [estimate]
+at = 0.38
+shape = "cylinder"
+radius = 0.045                      # [assumed] GL80-class outrunner + 10:1 cycloidal
+length = 0.06                       # [assumed]
+
+[[mass]]
+name = "elbow_pulleys_bearings_encoder"
+body = "link1"
+kg = 0.30                           # [estimate]
+at = 0.38
+shape = "point"
+
+[[mass]]
+name = "link2_structure_and_belt2"
+body = "link2"
+kg = 0.35                           # [estimate]
+at = 0.15
+shape = "rod"
+length = 0.30
+
+[[mass]]
+name = "wrist_pulley_bearings_encoder"
+body = "link2"
+kg = 0.20                           # [estimate]
+at = 0.30
+shape = "point"
+
+[[mass]]
+name = "tool_loadcell_holder_wand"
+body = "tool"
+kg = 1.00                           # [estimate] 1 kg tool assumption
+at = 0.07
+shape = "point"
+
+# ---------------------------------------------------------------------------
+# Visual-only placeholder geometry for the viewer. Boxes and cylinders, no CAD.
+# [assumed] throughout; nothing here affects kinematics or masses.
+# ---------------------------------------------------------------------------
+[visual]
+rail_width = 0.06
+rail_height = 0.04
+carriage_size = [0.18, 0.10, 0.03]       # x, y, z
+turret_radius = 0.06
+turret_height = 0.07
+actuator_radius = 0.055                   # J1 / J2 drive actuators at the shoulder
+actuator_length = 0.07
+link_width = 0.035                        # along the joint axis
+link_depth = 0.045                        # in the arm plane, across the link
+elbow_actuator_radius = 0.045
+elbow_actuator_length = 0.06
+pulley_radius_drive = 0.016               # 20T HTD 5M pitch radius is 15.9 mm (calculated)
+pulley_radius_driven = 0.032              # 40T HTD 5M pitch radius is 31.8 mm (calculated)
+belt_width = [0.025, 0.009]               # belt 1, belt 2 (sizing)
+load_cell_size = [0.03, 0.04, 0.03]
+probe_radius = 0.018

@@ -1,0 +1,5 @@
+# instrument: 
+# date: 
+# setup: load cell hanging free, known masses hung directly from it; tension positive
+# masses: list each mass and how it was checked (kitchen scale, stamped value)
+force_n,reading_counts

@@ -1,0 +1,50 @@
+name,unit,expression,comment
+mot_od,mm,92,M8325s outer diameter (ODrive shop page)
+mot_h,mm,46.5,M8325s mounting plane to rotor top face (ODrive shop page)
+mot_mount_bc,mm,40,M8325s stator mount: M4 on 40 mm bolt circle
+mot_rotor_bc,mm,31,M8325s rotor top face: M3 on 31 mm bolt circle (count: check the Onshape model)
+mot_pilot_d,mm,3,M8325s rotor locating pin diameter (centering only)
+mot_plate_t,mm,8,Motor plate thickness (also the test stand upright)
+can_clear,mm,2,Radial gap between rotor and motor can
+can_wall,mm,4,Motor can wall
+can_id,mm,mot_od + 2 * can_clear,Motor can inner diameter
+can_od,mm,can_id + 2 * can_wall,Actuator outer diameter
+lock_d,mm,84,Lock ring / input flange diameter
+lock_t,mm,6,Lock ring thickness
+lock_n,,16,Radial lock holes in the lock ring
+lock_pin_d,mm,4,Input lock pin diameter (H7 holes)
+gap_lock,mm,1.5,Lock ring to bulkhead gap
+bulk_t,mm,8,Motor-side bulkhead (holds ring pins)
+shaft_d,mm,12,Input shaft diameter through the cams and support bearing
+cam_d,mm,17,Eccentric cam OD = 61903 bore
+ecc,mm,1.4,Eccentricity (tools/cycloid j1_shoulder_15to1_revb)
+ring_pcd,mm,80,Ring pin circle diameter (2 x pin_circle_radius)
+ring_pin_d,mm,8,Ring pin diameter (Rev B)
+ring_pin_n,,16,Ring pins (15:1)
+disc_t,mm,10,Disc thickness (Rev B)
+disc_od,mm,74.76,Disc outer diameter (Rev B tool report)
+disc_bore,mm,30,Disc bore = 61903 OD
+disc_gap,mm,1,Spacer between discs
+out_pcd,mm,48,Output pin circle diameter
+out_pin_d,mm,5,Output pin diameter
+out_pin_n,,8,Output pins
+out_hole_d,mm,out_pin_d + 2 * ecc,Output hole diameter in the discs
+sup_t,mm,4,Output pin support ring thickness
+sup_od,mm,62,Output pin support ring diameter
+gap_run,mm,0.5,Running gap between parts that turn at different speeds
+car_od,mm,62,Output carrier flange diameter
+car_t,mm,8,Output carrier flange thickness
+hub_d,mm,40,Output hub diameter = 61808 bore
+obrg_w,mm,7,61808 width
+obrg_od,mm,52,61808 outer diameter
+obrg_space,mm,6,Spacer between the two 61808 bearings
+ring_groove,mm,2,Room for the DIN 471 40 retaining ring
+sbrg_od,mm,21,61801 support bearing OD (in the carrier)
+sbrg_w,mm,5,61801 width
+hub_bc,mm,30,Output face bolt circle: 6x M4 + 2x 4 mm dowels
+ind_arm_t,mm,6,Unloaded indicator arm thickness
+lever_t,mm,12,Lever thickness (axial)
+lever_h,mm,30,Lever depth (in the loading plane)
+lever_r,mm,300,Load-link hole radius on the lever
+ind_r,mm,200,Dial indicator radius on the indicator arm
+axis_h,mm,250,Actuator axis height above the base plate
