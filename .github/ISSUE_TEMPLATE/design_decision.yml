@@ -1,0 +1,30 @@
+name: Design decision
+description: Choose between options and record why
+labels: ["decision"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Decision to make
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: Each option with its main pro and con. Use real numbers only (calculated, measured or from a datasheet, with the source).
+      value: |
+        1. 
+        2. 
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: What decides it
+      description: Torque, mass, cost, lead time, risk, etc.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: Fill in when decided, then copy it into docs/design-decisions.md

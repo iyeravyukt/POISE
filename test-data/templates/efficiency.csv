@@ -1,0 +1,6 @@
+# joint: 
+# hardware_rev: 
+# date: 
+# setup: steady-state points only; one row per operating point
+# instruments: 
+input_torque_nm,input_speed_rad_s,output_torque_nm,output_speed_rad_s

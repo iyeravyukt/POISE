@@ -1,0 +1,8 @@
+{
+  "name": "poise_core",
+  "version": "0.1.0",
+  "description": "Hardware-independent POISE firmware logic: encoders, load cell, motor commands, PID, safety",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": { "flags": "-std=gnu++17" }
+}

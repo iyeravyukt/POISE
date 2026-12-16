@@ -1,0 +1,65 @@
+{
+  "drives": [
+    {
+      "key": "belt1",
+      "title": "Belt 1: shoulder (J2 drive) -> elbow",
+      "driver_teeth": 30,
+      "driven_teeth": 60,
+      "width_mm": 25,
+      "belt_teeth": 200,
+      "belt_part": "Gates PowerGrip HTD 1000-5M-25",
+      "driver_part": "Optibelt ZRS 305M25 (steel, pilot bore), bored out for bearings",
+      "driven_part": "Optibelt ZRS 605M25 (aluminium, pilot bore)",
+      "stub_dia": 20.0,
+      "bearing": {
+        "name": "SKF 61804-2RS1 (6804-2RS)",
+        "bore": 20,
+        "od": 32,
+        "width": 7,
+        "c_dyn_n": 4030,
+        "c0_n": 2320,
+        "source": "rs_61804"
+      },
+      "torque_cont": 5.945686876618339,
+      "torque_peak": 6.31711600180888,
+      "idler_od": 40.0,
+      "model_center": 386.0
+    },
+    {
+      "key": "belt2",
+      "title": "Belt 2: elbow (J3 drive) -> wrist",
+      "driver_teeth": 24,
+      "driven_teeth": 48,
+      "width_mm": 9,
+      "belt_teeth": 160,
+      "belt_part": "Gates PowerGrip HTD 800-5M-09",
+      "driver_part": "Optibelt ZRS 245M9 (steel, pilot bore), bored out for bearings",
+      "driven_part": "Optibelt ZRS 485M9 (aluminium, pilot bore)",
+      "stub_dia": 17.0,
+      "bearing": {
+        "name": "SKF 61803-2RS1 (6803-2RS)",
+        "bore": 17,
+        "od": 26,
+        "width": 5,
+        "c_dyn_n": 2030,
+        "c0_n": 1270,
+        "source": "rs_61803"
+      },
+      "torque_cont": 1.5433500013539714,
+      "torque_peak": 1.5556000013605045,
+      "idler_od": 32.0,
+      "model_center": 309.0
+    }
+  ],
+  "csp_gates_n_per_mm": 15060.907831196968,
+  "csp_sim_n_per_mm": 8000.0,
+  "t_work_n_per_mm": 17.862937195140592,
+  "slack_fraction": 0.2,
+  "belt_length_tol_mm": 0.5,
+  "install_clearance_mm": 0.5,
+  "idler_fraction": 0.5,
+  "gearbox_stiffness": {
+    "belt1": 3000.0,
+    "belt2": 1500.0
+  }
+}

@@ -1,0 +1,49 @@
+# Candidate 15:1 stage for J0 turret, J1 shoulder and the J2 elbow drive.
+#
+# Loads come from the joint torque sizing (docs/torque-sizing.md), run on the
+# shared arm model (model/poise_arm.toml, link lengths 386/309 mm from the belts):
+# J1 sets the requirement at 25.8 N*m continuous, 29.1 N*m peak at the output,
+# 1.5 rad/s max output speed, 80 % assumed efficiency. Those are calculated
+# from ESTIMATED masses, not measured.
+#
+# Rev B: the baseline example with the contact-stress tweaks from
+# docs/disc-material-trade-study.md (8 mm ring pins, 10 mm discs, e = 1.4 mm),
+# with 7075-T6 discs on hardened steel pins. Same 80 mm pin circle, so it still
+# sits in front of a 92 mm motor. Nothing here has been built or tested.
+
+name = "j1_shoulder_15to1_revb"
+
+ratio = 15                 # 16 ring pins, 15 lobes
+pin_circle_radius = 40.0   # R, mm -> housing pin circle 80 mm
+pin_radius = 4.0           # r_p, mm (8 mm hardened dowel or 8 mm needle roller)
+eccentricity = 1.4         # e, mm -> K1 = 0.56
+n_discs = 2
+disc_thickness = 10.0
+
+[output]
+n_output_pins = 8
+output_pin_circle_radius = 24.0
+output_pin_radius = 2.5          # 5 mm pins; use roller OD if you add sleeves
+output_hole_clearance = 0.0
+bore_radius = 15.0               # 6903 bearing (17 x 30 x 7 mm) on the eccentric
+
+[modification]
+pin_radius_mod = 0.02            # 20 um running clearance, tune after the first test
+pin_circle_mod = 0.0
+
+[loads]
+output_torque_nm = 29.1          # peak, J1 (analysis/sizing, estimated masses)
+efficiency = 0.8                 # assumed, to be measured
+input_rpm = 215.0                # 1.5 rad/s output x 15 = 22.5 rad/s input
+eccentric_bearing_c_n = 0.0      # fill in from the chosen bearing's datasheet
+output_radial_load_n = 0.0       # belt pulleys spin on stubs fixed to the links, so belt
+                                 # tension never reaches the gearbox output (docs/belt-drives.md)
+
+[materials]
+disc_material = "al7075"
+pin_material = "steel"
+allowable_contact_mpa = 800.0    # 7075-T6: 1.67 x 480 MPa yield = onset of subsurface
+                                 # yielding under a STATIC line contact (Tresca). Not a
+                                 # fatigue limit; see docs/disc-material-trade-study.md
+min_wall = 2.0
+tool_radius = 1.5

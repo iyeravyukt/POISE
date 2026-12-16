@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  software:
+    name: Python (software/)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    defaults:
+      run:
+        working-directory: software
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: software/pyproject.toml
+      - run: pip install -e '.[dev]'
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+      - name: URDF is up to date and matches the kinematics (model/)
+        run: python -m poise.urdf check
+      - name: Workspace study still runs (no plots)
+        run: python studies/workspace_reach.py --no-plots --out /tmp/ws
+      - name: Force-control study still runs (quick, no plots)
+        run: python studies/force_control_study.py --quick --no-plots --out /tmp/fc
+      - name: Torque sizing checks
+        working-directory: .
+        run: pytest -q analysis/sizing
+      - name: Belt drive checks
+        working-directory: .
+        run: pytest -q analysis/belts
+      - name: Rail sizing checks
+        working-directory: .
+        run: |
+          ruff check analysis/rail
+          ruff format --check analysis/rail
+          pytest -q analysis/rail
+          python analysis/rail/poise_rail.py --no-plots --out /tmp/rail
+      - name: Fusion parameter tables and loader (cad/)
+        working-directory: .
+        run: |
+          ruff check cad/fusion
+          ruff format --check cad/fusion
+          pytest -q cad/fusion
+
+  cycloid:
+    name: Cycloid design tool (tools/cycloid/)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/cycloid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/cycloid/pyproject.toml
+      - run: pip install -e '.[test]' ruff
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+      - name: Example designs still pass their checks
+        run: |
+          python -m cycloid design examples/j1_shoulder_15to1.toml --out /tmp/j1 --no-plots
+          python -m cycloid design examples/j3_wrist_10to1.toml --out /tmp/j3 --no-plots
+          python -m cycloid design examples/j1_shoulder_15to1_revb.toml --out /tmp/j1b --no-plots
+          python studies/disc_material_study.py
+
+  firmware:
+    name: Firmware (firmware/)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio
+      - name: Unit tests on host
+        run: pio test -e native
+      - name: Build for target board
+        run: pio run -e teensy41
+      - name: Build the shoulder bring-up sketch
+        run: pio run -e shoulder_bringup
+
+  analysis:
+    name: MATLAB/Octave (analysis/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends octave
+      - name: Self-checks
+        working-directory: analysis/matlab
+        run: octave --no-gui --quiet --eval "addpath('tests'); run_tests"

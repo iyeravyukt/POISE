@@ -1,0 +1,18 @@
+name: Problem
+description: Something broke or doesn't work as designed (hardware or software)
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened
+  - type: textarea
+    id: context
+    attributes:
+      label: Hardware revision, commit, photos, logs

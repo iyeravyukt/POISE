@@ -1,0 +1,143 @@
+{
+  "inputs": {
+    "ratio": 15,
+    "pin_circle_radius": 40.0,
+    "pin_radius": 3.0,
+    "eccentricity": 1.2,
+    "n_discs": 2,
+    "disc_thickness": 8.0,
+    "n_output_pins": 8,
+    "output_pin_circle_radius": 24.0,
+    "output_pin_radius": 2.5,
+    "output_hole_clearance": 0.0,
+    "bore_radius": 15.0,
+    "pin_radius_mod": 0.02,
+    "pin_circle_mod": 0.0,
+    "output_torque_nm": 29.1,
+    "load_share": null,
+    "efficiency": 0.8,
+    "input_rpm": 215.0,
+    "eccentric_bearing_c_n": 0.0,
+    "output_radial_load_n": 0.0,
+    "disc_material": "al7075",
+    "pin_material": "steel",
+    "allowable_contact_mpa": 0.0,
+    "min_wall": 2.0,
+    "tool_radius": 1.5,
+    "n_points_check": 20000,
+    "export_points": 0,
+    "export_tolerance": 0.001,
+    "name": "j1_shoulder_15to1"
+  },
+  "derived": {
+    "n_pins": 16,
+    "n_lobes": 15,
+    "k1": 0.48,
+    "output_hole_radius": 3.7,
+    "disc_phase_deg": [
+      0.0,
+      12.0
+    ],
+    "outer_radius": 38.18000000000001,
+    "root_radius": 35.779999999999994,
+    "outer_radius_theory": 38.18,
+    "root_radius_theory": 35.779999999999994,
+    "profile_area_mm2": 4324.185991645791,
+    "net_area_mm2": 3273.2604171669327
+  },
+  "loads": {
+    "output_torque_nm": 29.1,
+    "disc_torque_nm": 14.55,
+    "input_torque_nm": 2.4250000000000003,
+    "ring_pin_force_max_n": 201.66410619347315,
+    "ring_pins_loaded_min": 7,
+    "ring_pins_loaded_max": 8,
+    "output_pin_force_max_n": 303.125,
+    "eccentric_bearing_force_max_n": 1020.9504037663687,
+    "eccentric_bearing_force_mean_n": 1006.0825409487283,
+    "contact_stress_max_mpa": 440.21379935284426,
+    "effective_modulus_mpa": 58796.9914145322,
+    "closed_form": {
+      "ring_pin_max_n": 202.08333333333334,
+      "output_pin_max_n": 303.125,
+      "output_pin_sum_n": 771.9014739956924
+    },
+    "disc_mass_kg": 0.07358292811358193
+  },
+  "backlash": {
+    "cw_rad": 0.0011181839412984119,
+    "ccw_rad": 0.0011181839412984119,
+    "total_arcmin": 7.688066466684383,
+    "interference": false
+  },
+  "checks": [
+    {
+      "name": "Eccentricity coefficient K1 = eN/R",
+      "status": "PASS",
+      "value": "0.480",
+      "detail": "Below 1, so a profile exists. Higher K1 lowers pin forces (F_max ~ 1/K1) but sharpens the lobe tips; the undercut check below is what limits it."
+    },
+    {
+      "name": "Undercut / cusp (r_p < rho_min)",
+      "status": "PASS",
+      "value": "min radius of pin-centre path 10.075 mm vs profile pin radius 3.020 mm",
+      "detail": "No undercut. Sharpest convex radius on the disc edge is 7.055 mm."
+    },
+    {
+      "name": "Cutter fits profile valleys",
+      "status": "PASS",
+      "value": "tightest concave radius 4.639 mm vs tool 1.500 mm",
+      "detail": "The cutter can follow every concave part of the edge."
+    },
+    {
+      "name": "Ring pins do not overlap",
+      "status": "PASS",
+      "value": "gap 9.607 mm between neighbouring pins (K2 = 2.601)",
+      "detail": "Room for housing material between pin bores."
+    },
+    {
+      "name": "Output hole diameter = pin dia + 2e",
+      "status": "PASS",
+      "value": "7.400 mm",
+      "detail": "Pin/roller dia 5.000 mm + 2 x e (2.400 mm). Smaller and the disc jams on the output pins."
+    },
+    {
+      "name": "Wall: output holes to profile root",
+      "status": "PASS",
+      "value": "8.080 mm",
+      "detail": "Output holes and lobe valleys: at least min_wall."
+    },
+    {
+      "name": "Wall: between output holes",
+      "status": "PASS",
+      "value": "10.969 mm",
+      "detail": "Neighbouring output holes: at least min_wall."
+    },
+    {
+      "name": "Wall: output holes to bearing bore",
+      "status": "PASS",
+      "value": "5.300 mm",
+      "detail": "Output holes and the central bore: at least min_wall."
+    },
+    {
+      "name": "Disc meshes with ring pins (all discs)",
+      "status": "PASS",
+      "value": "min clearance 19.9 um, max 20.0 um over all discs",
+      "detail": "Swept the crank over one pin pitch for every disc; no pin overlaps a disc."
+    },
+    {
+      "name": "Hertz contact stress",
+      "status": "SKIP",
+      "value": "440 MPa (ideal model)",
+      "detail": "Set allowable_contact_mpa for your disc material to grade this."
+    },
+    {
+      "name": "Eccentric bearing L10 life",
+      "status": "SKIP",
+      "value": "-",
+      "detail": "Set input_rpm and eccentric_bearing_c_n."
+    }
+  ],
+  "overall": "PASS",
+  "note": "These are **design estimates** from an idealised model (rigid parts, zero clearance, perfect load sharing, no friction). They are not test results. Real peak forces are higher because clearances put the load on fewer pins. Confirm with FEA and with measurements on the test stand."
+}

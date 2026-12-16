@@ -2,6 +2,8 @@
 
 **Custom Cycloidal Robotic Arm for Force-Controlled Contact**
 
+[![CI](https://github.com/iyeravyukt/poise/actions/workflows/ci.yml/badge.svg)](https://github.com/iyeravyukt/poise/actions/workflows/ci.yml)
+
 POISE is a robotic arm designed and built from scratch to do one thing well: touch things safely, with a steady, controlled force. It rides on a horizontal rail mounted to a wall, and every rotary joint is driven by a custom cycloidal gearbox designed in-house.
 
 > **Status:** Design phase (December 2026). Nothing has been built or tested yet. All specifications and results below are **TBD** until they are measured or calculated.
@@ -36,16 +38,20 @@ Keeping the heavy motors near the base makes the moving arm lighter, faster and 
 
 ### Specifications
 
-| Parameter | Target | Measured |
+Targets are the current **proposed** baseline: calculated from estimated masses or assumed, not measured. Each one is
+traced to its source in [`docs/design-summary.md`](docs/design-summary.md). The Measured column stays empty until the
+hardware exists.
+
+| Parameter | Target (proposed) | Measured |
 |---|---|---|
-| Reach | TBD | TBD |
-| Rail travel | TBD | TBD |
-| Payload | TBD | TBD |
-| Gear ratio per joint | TBD | TBD |
-| Peak joint torque | TBD | TBD |
-| Tip force range | TBD | TBD |
-| Force-tracking error | TBD | TBD |
-| Total mass (moving arm) | TBD | TBD |
+| Reach | 0.815 m from the shoulder, 0.865 m from the turret axis (calculated) | |
+| Rail travel | 0.64 m on 1 m rails (calculated) | |
+| Payload | 1 kg tool: load cell, holder, probe (assumed) | |
+| Gear ratio per joint | 15:1 cycloidal on J0, J1, J2; 10:1 on J3; 2:1 belts to J2 and J3 | |
+| Peak joint torque | 29.1 N·m at J1 (calculated) | |
+| Tip force range | up to 20 N (design assumption) | |
+| Force-tracking error | not set; simulation only so far | |
+| Total mass (moving arm) | 5.65 kg arm and turret actuators, 9.85 kg on the rail (estimated) | |
 
 ---
 
@@ -88,7 +94,7 @@ Target: fully built and running under software control by **late August 2027**.
 - [ ] **Mar–May 2027: Full arm.** Build the remaining joints, assemble on the rail, basic C++ motor control.
 - [ ] **Jun–Aug 2027: Control and demo.** Kinematics and motion control, force control, ultrasound scan on a gel phantom, demo video and project page.
 
-Progress is recorded in the [build log](docs/build-log.md).
+Detailed plan with exit criteria: [roadmap](docs/roadmap.md). Progress is recorded in the [build log](docs/build-log.md).
 
 ---
 
@@ -98,7 +104,9 @@ Progress is recorded in the [build log](docs/build-log.md).
 cad/          Fusion exports: STEP, STL and PDF drawings (Git LFS)
 firmware/     C++ microcontroller firmware (PlatformIO)
 software/     Laptop-side kinematics, motion planning and force control
+model/        Arm parameter file, generated URDF and browser 3D viewer (placeholder geometry)
 analysis/     MATLAB processing scripts, FEA and sizing calculations
+tools/        Python design tools (cycloid/: cycloidal disc generator, DXF/CSV for Fusion, load checks)
 test-data/    raw/ measurements and processed/ results
 docs/         Design decisions, BOM, build log
 media/        Photos, videos and diagrams (Git LFS)

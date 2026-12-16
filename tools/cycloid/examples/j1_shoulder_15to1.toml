@@ -1,0 +1,45 @@
+# Candidate 15:1 stage for J0 turret, J1 shoulder and the J2 elbow drive.
+#
+# Loads come from the joint torque sizing (docs/torque-sizing.md), run on the
+# shared arm model (model/poise_arm.toml, link lengths 386/309 mm from the belts):
+# J1 sets the requirement at 25.8 N*m continuous, 29.1 N*m peak at the output,
+# 1.5 rad/s max output speed, 80 % assumed efficiency. Those are calculated
+# from ESTIMATED masses, not measured.
+#
+# The geometry below is a FIRST GUESS sized to sit in front of a 92 mm
+# diameter motor (ODrive M8325s). Nothing here has been built or tested.
+
+name = "j1_shoulder_15to1"
+
+ratio = 15                 # 16 ring pins, 15 lobes
+pin_circle_radius = 40.0   # R, mm -> housing pin circle 80 mm
+pin_radius = 3.0           # r_p, mm (6 mm dowel or 6 mm needle roller)
+eccentricity = 1.2         # e, mm -> K1 = 0.48
+n_discs = 2
+disc_thickness = 8.0
+
+[output]
+n_output_pins = 8
+output_pin_circle_radius = 24.0
+output_pin_radius = 2.5          # 5 mm pins; use roller OD if you add sleeves
+output_hole_clearance = 0.0
+bore_radius = 15.0               # 6903 bearing (17 x 30 x 7 mm) on the eccentric
+
+[modification]
+pin_radius_mod = 0.02            # 20 um running clearance, tune after the first test
+pin_circle_mod = 0.0
+
+[loads]
+output_torque_nm = 29.1          # peak, J1 (analysis/sizing, estimated masses)
+efficiency = 0.8                 # assumed, to be measured
+input_rpm = 215.0                # 1.5 rad/s output x 15 = 22.5 rad/s input
+eccentric_bearing_c_n = 0.0      # fill in from the chosen bearing's datasheet
+output_radial_load_n = 0.0       # belt pulleys spin on stubs fixed to the links, so belt
+                                 # tension never reaches the gearbox output (docs/belt-drives.md)
+
+[materials]
+disc_material = "al7075"
+pin_material = "steel"
+allowable_contact_mpa = 0.0      # set from your disc material data
+min_wall = 2.0
+tool_radius = 1.5

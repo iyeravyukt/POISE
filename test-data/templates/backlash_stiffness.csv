@@ -1,0 +1,6 @@
+# joint: 
+# hardware_rev: 
+# date: 
+# setup: input side locked; torque applied at output via lever arm and load cell
+# instruments: 
+torque_nm,angle_rad

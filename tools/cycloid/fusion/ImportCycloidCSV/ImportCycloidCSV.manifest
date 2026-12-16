@@ -1,0 +1,10 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "script",
+  "author": "Avyukt Iyer",
+  "description": {
+    "": "Import a POISE cycloidal disc (profile CSV in mm plus hole list) as a sketch, and optionally extrude it."
+  },
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}
