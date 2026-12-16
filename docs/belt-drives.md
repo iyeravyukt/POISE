@@ -235,7 +235,7 @@ Fusion mass once modelled.
 
 ## 9. What to do next
 
-1. Decide L1/L2: 1000 + 800 mm belts (reach 0.815 m, recommended) or 950 + 800 (0.79 m).
+1. Decide L1/L2: 1000 + 800 mm belts (reach 0.815 m, recommended) or 950 + 800 (0.79 m). Then update `link1`/`link2` in `model/poise_arm.toml` (still 0.38 / 0.30) and the sizing params, and regenerate the URDF.
 2. Model both drives in Fusion from the parameter table. Check the bore-out wall on the real Optibelt drawings.
 3. Size the elbow and wrist joint bearings including the belt hub loads above.
 4. On the test stand: set Ti by strand frequency, then measure joint stiffness (output encoder vs motor angle through the
