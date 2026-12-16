@@ -29,14 +29,14 @@ Totals count `recommended` rows only. The test stand is the J1 shoulder actuator
 | Communication (CAN-FD, USB isolator) | 148 | 152 |
 | Power (PSU, contactor, precharge, fuses, wire) | 345 | 345 |
 | Safety (e-stop, reset, enclosure) | 75 | 75 |
-| Gearbox bearings and pins | 81 | 206 |
+| Gearbox bearings and pins | 67 | 215 |
 | Belt drive | 150 | 284 |
 | Rail | 0 | 179 |
 | Structure and fasteners | 120 | 120 |
-| Test equipment | 55 | 55 |
-| **Total** | **≈ $1,384** | **≈ $2,880** |
+| Test equipment | 165 | 165 |
+| **Total** | **≈ $1,481** | **≈ $2,999** |
 
-About $466 of the test stand total and $624 of the full arm total are estimates, not quoted prices.
+About $581 of the test stand total and $820 of the full arm total are estimates, not quoted prices. The test-equipment rows (two dial indicators, S-beam load cell, load link, Prony brake) come from [`test-stand-design.md`](test-stand-design.md).
 
 The test stand costs more than the earlier $250 to $400 guess because it buys the **shared electronics once**: power supply, e-stop chain, precharge board and USB-to-CAN adapter (about $500 together). The arm reuses all of it. Without those, one joint is roughly $400 to $500.
 
@@ -78,14 +78,15 @@ The rail only needs position control, not force control, so a closed-loop steppe
 ### Belts: from torque sizing
 Belt 1 (shoulder to elbow) is **HTD 5M 25 mm wide**, 20T to 40T: a 15 mm belt fails the rating check at the calculated 6.15 Nm peak. Belt 2 (elbow to wrist) is **9 mm wide**, 20T to 40T. Lengths come from the link lengths in CAD. If the contact-force target drops to 10 N, belt 1 may fit at 15 mm (re-run the sizing script).
 
-### Bearings and pins: placeholders
-Sizes in the CSV (61808 output pair, 6804 support bearings, 4 mm pins) match the concept but **must be re-checked against CAD**. The J0 turret bearing must carry about 16.7 Nm overturning moment (calculated); a crossed roller bearing is the likely pick. The 15:1 gearbox has 16 ring pins; the 10:1 wrist gearbox has 11.
+### Bearings and pins: from the J1 stack-up
+The 15:1 gearbox bearings and pins now follow the stack-up in [`test-stand-design.md`](test-stand-design.md): 2x 61903 eccentric bearings, 1x 61801 input-shaft support bearing, 2x 61808 output bearings, 16x 8 x 45 mm ring pins and 8x 5 x 35 mm output pins per joint (Rev B geometry). Bearing prices are estimates, and the 61808 pair still needs a check against the arm's link moment in CAD. The J0 turret bearing must carry about 16.7 Nm overturning moment (calculated); a crossed roller bearing is the likely pick. The 15:1 gearbox has 16 ring pins; the 10:1 wrist gearbox has 11.
 
 ## Open items
 - [x] Joint torque sizing ([`torque-sizing.md`](torque-sizing.md)): motors, drivers per joint, belt widths
 - [ ] Check M8325s stock before the January order (fallback: D6374 at 18:1)
 - [ ] Confirm the GL80 torque constant with CubeMars's datasheet
-- [ ] Final bearing and pin sizes from CAD, including the J0 overturning bearing
+- [x] J1 (15:1) bearing and pin sizes from the stack-up ([`test-stand-design.md`](test-stand-design.md))
+- [ ] J0 overturning bearing and J3 wrist (10:1) bearings from CAD
 - [ ] Belt lengths from link lengths
 - [ ] Confirm PSU size after torque sizing (see [electronics-architecture.md](electronics-architecture.md))
 - [ ] Decide load cell range once the target contact force is set
