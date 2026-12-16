@@ -7,6 +7,9 @@
 //   TARE            tare the load cell
 //   CAL 9.81        calibrate the load cell with a known force in newtons
 //   POS 2 0.5       joint 2 position hold at 0.5 rad (moteus position loop)
+//   POS 0 0.3       rail: move to 0.3 m from home (needs HOME first)
+//   HOME            home the rail on its low-end switch
+//   STOP            decelerate the rail to a stop
 //   STATE           one line with every joint's state and the tip force
 // Text keeps it easy to debug with a serial monitor. It can move to a binary
 // format later if bandwidth requires it.
@@ -27,6 +30,8 @@ enum class CommandType : uint8_t {
   Calibrate,
   Position,
   State,
+  Home,
+  Stop,
 };
 
 struct Command {

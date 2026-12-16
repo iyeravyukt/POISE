@@ -49,6 +49,8 @@ enum Fault : uint16_t {
   kFaultEStop = 1u << 6,      // e-stop pressed or K1 contactor open
   kFaultCanTimeout = 1u << 7, // a moteus stopped replying
   kFaultLoadCell = 1u << 8,   // load cell missing, stale or uncalibrated while needed
+  kFaultRailDriver = 1u << 9, // rail stepper driver alarm (closed-loop position error)
+  kFaultRailHoming = 1u << 10, // rail homing failed (switch not found, stuck, or misplaced)
 };
 
 class FaultLatch {

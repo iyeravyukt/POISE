@@ -39,6 +39,13 @@ jobs:
       - name: Torque sizing checks
         working-directory: .
         run: pytest -q analysis/sizing
+      - name: Rail sizing checks
+        working-directory: .
+        run: |
+          ruff check analysis/rail
+          ruff format --check analysis/rail
+          pytest -q analysis/rail
+          python analysis/rail/poise_rail.py --no-plots --out /tmp/rail
 
   cycloid:
     name: Cycloid design tool (tools/cycloid/)

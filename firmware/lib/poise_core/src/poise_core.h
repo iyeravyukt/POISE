@@ -6,6 +6,7 @@
 #include "estop.h"
 #include "hal.h"
 #include "joint.h"
+#include "limit_switch.h"
 #include "load_cell.h"
 #include "ma600.h"
 #include "moteus_protocol.h"
@@ -14,4 +15,5 @@
 #include "nau7802.h"
 #include "pid.h"
 #include "protocol.h"
+#include "rail.h"
 #include "safety.h"

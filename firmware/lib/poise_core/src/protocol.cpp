@@ -42,6 +42,10 @@ Command parseCommand(const char* line) {
     if (atEnd(p)) c.type = CommandType::Tare;
   } else if (keyword(p, "STATE")) {
     if (atEnd(p)) c.type = CommandType::State;
+  } else if (keyword(p, "HOME")) {
+    if (atEnd(p)) c.type = CommandType::Home;
+  } else if (keyword(p, "STOP")) {
+    if (atEnd(p)) c.type = CommandType::Stop;
   } else if (keyword(p, "CAL")) {
     const float v = strtof(p, &end);
     if (end != p && atEnd(end) && v == v && v > 0.0f && v < 1.0e6f) {
@@ -50,11 +54,12 @@ Command parseCommand(const char* line) {
     }
   } else if (keyword(p, "POS")) {
     const long j = strtol(p, &end, 10);
-    // Rotary joints only (the rail is not a moteus joint).
-    if (end == p || j < 1 || j >= kNumJoints) return c;
+    // Joint 0 is the rail, in metres; the rest are rotary joints in radians.
+    if (end == p || j < 0 || j >= kNumJoints) return c;
     p = end;
     const float v = strtof(p, &end);
-    if (end == p || !atEnd(end) || v != v || v < -100.0f || v > 100.0f) return c;
+    const float lim = (j == 0) ? 2.0f : 100.0f;
+    if (end == p || !atEnd(end) || v != v || v < -lim || v > lim) return c;
     c.type = CommandType::Position;
     c.joint = static_cast<uint8_t>(j);
     c.value = v;

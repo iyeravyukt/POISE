@@ -515,7 +515,7 @@ void test_protocol_new_commands() {
   TEST_ASSERT_EQUAL(2, c.joint);
   TEST_ASSERT_EQUAL_FLOAT(0.5f, c.value);
   TEST_ASSERT_EQUAL(static_cast<int>(CommandType::Invalid),
-                    static_cast<int>(parseCommand("POS 0 0.5").type));  // rail
+                    static_cast<int>(parseCommand("POS 5 0.5").type));  // no joint 5
   TEST_ASSERT_EQUAL(static_cast<int>(CommandType::Invalid),
                     static_cast<int>(parseCommand("POS 2 nan").type));
   TEST_ASSERT_EQUAL(static_cast<int>(CommandType::State),

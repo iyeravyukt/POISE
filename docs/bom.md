@@ -31,16 +31,16 @@ Totals count `recommended` rows only. The test stand is the J1 shoulder actuator
 | Safety (e-stop, reset, enclosure) | 75 | 75 |
 | Gearbox bearings and pins | 81 | 206 |
 | Belt drive | 150 | 284 |
-| Rail | 0 | 179 |
+| Rail (guides, drive, mounting, carriage) | 0 | 316 |
 | Structure and fasteners | 120 | 120 |
 | Test equipment | 55 | 55 |
-| **Total** | **≈ $1,384** | **≈ $2,880** |
+| **Total** | **≈ $1,384** | **≈ $3,017** |
 
-About $466 of the test stand total and $624 of the full arm total are estimates, not quoted prices.
+About $466 of the test stand total and $761 of the full arm total are estimates, not quoted prices.
 
 The test stand costs more than the earlier $250 to $400 guess because it buys the **shared electronics once**: power supply, e-stop chain, precharge board and USB-to-CAN adapter (about $500 together). The arm reuses all of it. Without those, one joint is roughly $400 to $500.
 
-The full arm lands inside the earlier $1,500 to $3,000 estimate, near the top. Biggest risks to the number: the M8325s was **sold out** on 2026-12-15 (fallback D6374 at $119 with an 18:1 gearbox), and 25 mm HTD pulleys vary a lot in price (machining them at the Invention Studio may be cheapest).
+The full arm now lands just over the earlier $1,500 to $3,000 estimate, mainly because the rail mounting, carriage and cable carrier are now itemised (rows RAIL-3 to RAIL-8, all estimates; see [`rail-and-carriage.md`](rail-and-carriage.md)). Biggest risks to the number: the M8325s was **sold out** on 2026-12-15 (fallback D6374 at $119 with an 18:1 gearbox), and 25 mm HTD pulleys vary a lot in price (machining them at the Invention Studio may be cheapest).
 
 ## Key picks and why
 
@@ -73,7 +73,7 @@ Cheap and good enough to get the force loop working. The NAU7802 runs much faste
 **Recommendation: Teensy 4.1.** It is faster, in stock, and gets you to a working force loop sooner, which matters with the August 2027 deadline. If you want hardware debugging later, the firmware can be ported because the drivers do the hard real-time motor work.
 
 ### Rail: HGR20 rails + closed-loop NEMA 23 stepper
-The rail only needs position control, not force control, so a closed-loop stepper (built-in encoder, $64 kit) is cheaper and simpler than a fifth BLDC. It runs off the same 24 V bus. Two limit switches home it; two more overtravel switches sit in the e-stop loop.
+The rail only needs position control, not force control, so a closed-loop stepper (built-in encoder, $64 kit) is cheaper and simpler than a fifth BLDC. It runs off the same 24 V bus. Two limit switches home it; two more overtravel switches sit in the e-stop loop. Guide loads, wall anchors, belt vs ball screw and homing are worked out in [`rail-and-carriage.md`](rail-and-carriage.md): every calculated load is far below the ratings, and the wall type still needs confirming.
 
 ### Belts: from torque sizing
 Belt 1 (shoulder to elbow) is **HTD 5M 25 mm wide**, 20T to 40T: a 15 mm belt fails the rating check at the calculated 6.15 Nm peak. Belt 2 (elbow to wrist) is **9 mm wide**, 20T to 40T. Lengths come from the link lengths in CAD. If the contact-force target drops to 10 N, belt 1 may fit at 15 mm (re-run the sizing script).

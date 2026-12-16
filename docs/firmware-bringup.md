@@ -139,9 +139,33 @@ Columns: `t_ms, mode, pos_rev, vel_hz, torque_nm, iq_a, bus_v, temp_c, fault, en
 
 **Pass:** all commands answer as in `firmware/README.md`, and every fault path (watchdog, e-stop, unplugged CAN) stops the motor.
 
+## Phase 8: rail (after the rail is on the wall)
+
+Wiring and the switch layout are in [`rail-and-carriage.md`](rail-and-carriage.md#wiring). Do this with the arm **not**
+on the carriage.
+
+1. CL57T: set S3 to **5 V**, DIP switches to 1600 pulses/rev. STEP, DIR and ENA go through the 74AHCT125 buffer.
+2. In `include/config.h` set `kRailPresent = true` and keep the bring-up speed (0.1 m/s) and short soft limit (0.3 m).
+3. With motor power on but `EN 0`, press each limit switch by hand and check `STATE`/`STATUS` change only for that switch.
+   Unplug a switch: it must read as triggered (NC wiring).
+4. Check the alarm input: with the drive enabled, unplug the motor encoder cable. `FAULT rail driver alarm` should
+   appear. If it shows at power-up instead, flip `kRailAlarmActiveLow`.
+5. Move the carriage to mid travel by hand, `EN 1`, `HOME`, and keep sending `STATE` (the 200 ms watchdog applies).
+   It must drive **toward** the home switch; if it drives away, press the e-stop and flip `kRailDirInvert`.
+   If the motor does not hold or move at all, `kRailEnaHighDisables` is probably backwards.
+6. After `homed=1`, `POS 0 0.1`, `POS 0 0.25`, `POS 0 0.05`. Check each against a tape measure.
+7. Home ten times from different places; record the spread of the trip position (see the table in
+   `rail-and-carriage.md`).
+8. Measure the real distance from home to the high switch and set `kRailSoftMaxM` a few mm short of it. Then raise
+   `kRailMaxSpeedMps` and `kRailAccelMps2` toward the sized 0.25 m/s and 1 m/s².
+9. Press the e-stop during a move: power drops, the bumper and friction stop the carriage, and `homed` goes to 0.
+
+**Pass:** positions within about 0.5 mm of the tape, every fault path stops the rail, and home repeats to within the
+spread you record.
+
 ## Known gaps
 
 - **Untested on hardware**, as above. The most likely trouble spots are the FlexCAN_T4 bit timing and mailbox setup, and the NAU7802 start-up sequence.
-- The rail stepper and its limit switches are not in the firmware yet.
+- The rail step generator (`src/hw/teensy_stepper.*`) has never run on a Teensy; check the pulse train on a scope or logic analyser before connecting the CL57T.
 - The elbow and wrist belt coupling (joint angle depends on the joint before it) is not corrected yet; see `joint.h`.
 - Torque caps, joint limits and the force limit in `config.h` are bring-up placeholders, not design values.

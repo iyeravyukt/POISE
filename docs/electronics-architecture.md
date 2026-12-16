@@ -7,7 +7,7 @@
 - **Laptop** runs kinematics, motion planning and the high-level force controller (`software/`). It talks to the microcontroller over USB, through a USB isolator.
 - **Teensy 4.1** runs the C++ firmware (`firmware/`): the fast force loop, safety checks, load cell reading, rail stepper, limit switches and e-stop status. It is the only master on the CAN-FD bus.
 - **Four moteus drivers** (n1 on J0 turret, J1 shoulder and J2 elbow drive; c1 on J3 wrist) run field-oriented control on each BLDC motor. Each reads its motor encoder on board and an **output-side MA600 encoder** after the gearbox.
-- **Rail** uses a closed-loop NEMA 23 stepper with its own driver, commanded by step/direction from the Teensy.
+- **Rail** uses a closed-loop NEMA 23 stepper with its own driver, commanded by step/direction from the Teensy through a 5 V buffer (74AHCT125), because the CL57T wants at least 3.5 V for a high input and the Teensy drives 3.3 V. Wiring, limit switches and homing: [`rail-and-carriage.md`](rail-and-carriage.md).
 - **24 V bus** from one Mean Well LRS-600-24 feeds all motor drivers. A **hardware e-stop** opens a DC contactor that cuts that bus. The Teensy and encoders' logic side stay powered from USB so they can report what happened.
 
 ## Block diagram

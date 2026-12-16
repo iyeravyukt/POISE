@@ -79,4 +79,43 @@ constexpr uint32_t kLoadCellStaleMs = 100;
 // Off for the shoulder stand, which may run before the load cell is wired.
 constexpr bool kRequireLoadCell = false;
 
+// ---------------------------------------------------------------- Rail
+// Closed-loop NEMA 23 stepper (23HS45-4204D-E1000) on a CL57T driver, belt
+// drive on a 20T HTD 5M pulley. See docs/rail-and-carriage.md.
+// Off for the shoulder stand: HOME and POS 0 are refused while false.
+constexpr bool kRailPresent = false;
+
+// Step/dir/enable through a 5 V buffer (74AHCT125) to the CL57T.
+constexpr uint8_t kRailStepPin = 4;
+constexpr uint8_t kRailDirPin = 5;
+constexpr uint8_t kRailEnablePin = 6;
+// CL57T ALM output (optocoupler) to this pin, emitter to GND, INPUT_PULLUP.
+constexpr uint8_t kRailAlarmPin = 7;
+// LOW = alarm when the ALM transistor conducts on alarm. Check on the bench
+// by unplugging the motor encoder cable (the driver should alarm).
+constexpr bool kRailAlarmActiveLow = true;
+// Limit switches, NORMALLY CLOSED to GND, INPUT_PULLUP: HIGH = triggered or
+// broken wire. Low end = home. The overtravel switches beyond them are wired
+// into the e-stop loop, not to the Teensy.
+constexpr uint8_t kRailLowLimitPin = 8;
+constexpr uint8_t kRailHighLimitPin = 9;
+constexpr uint32_t kRailSwitchDebounceMs = 5;
+
+constexpr bool kRailDirInvert = false;       // flip if HOME drives away from the home switch
+constexpr bool kRailEnaHighDisables = true;  // CL57T: ENA driven = motor off (check)
+
+// Forget the home position whenever the rail driver is disabled. With the
+// driver off the carriage can be pushed by hand and the step count would be
+// wrong. Set false only if you always re-home after moving it by hand.
+constexpr bool kRailForgetHomeOnDisable = true;
+
+// Motion. 1600 steps/rev (CL57T DIP switches) on a 100 mm/rev pulley.
+constexpr float kRailStepsPerM = 16000.0f;
+constexpr float kRailMaxSpeedMps = 0.10f;  // bring-up value; sizing allows 0.25
+constexpr float kRailAccelMps2 = 0.5f;     // bring-up value; sizing allows 1.0
+// Soft limits from home (m). Travel on 1 m rails is about 0.64 m; measure
+// the real distance to the high switch and set kRailSoftMaxM a little short.
+constexpr float kRailSoftMinM = 0.005f;
+constexpr float kRailSoftMaxM = 0.30f;  // bring-up value, extend once measured
+
 }  // namespace config

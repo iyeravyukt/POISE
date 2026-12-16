@@ -2,19 +2,20 @@
 //
 // The laptop sends line commands over USB serial (see firmware/README.md).
 // This sketch runs the joint drivers (moteus over CAN-FD), the tip load cell
-// (NAU7802), the e-stop status inputs and the software safety layer.
+// (NAU7802), the e-stop status inputs, the rail stepper and its limit
+// switches, and the software safety layer.
 //
 // NOT YET TESTED ON HARDWARE. Bring up one joint first with the
 // shoulder_bringup environment and docs/firmware-bringup.md.
 //
-// Not covered yet: the rail stepper (step/dir to the CL57T) and its limit
-// switches, and the elbow/wrist belt coupling (see joint.h).
+// Not covered yet: the elbow/wrist belt coupling (see joint.h).
 #include <Arduino.h>
 #include <Wire.h>
 
 #include "config.h"
 #include "hw/teensy_can.h"
 #include "hw/teensy_hal.h"
+#include "hw/teensy_stepper.h"
 #include "poise_core.h"
 
 using namespace poise;
@@ -59,6 +60,22 @@ LoadCell load_cell(config::kLoadCellFilterAlpha);
 bool adc_ok = false;
 uint32_t last_adc_ms = 0;
 
+RailConfig railConfig() {
+  RailConfig c;
+  c.steps_per_m = config::kRailStepsPerM;
+  c.max_speed_mps = config::kRailMaxSpeedMps;
+  c.accel_mps2 = config::kRailAccelMps2;
+  c.soft_min_m = config::kRailSoftMinM;
+  c.soft_max_m = config::kRailSoftMaxM;
+  return c;
+}
+TeensyStepper rail_out(config::kRailStepPin, config::kRailDirPin, config::kRailEnablePin,
+                       config::kRailDirInvert, config::kRailEnaHighDisables);
+RailAxis rail(rail_out, railConfig());
+LimitSwitch rail_low(config::kRailSwitchDebounceMs);
+LimitSwitch rail_high(config::kRailSwitchDebounceMs);
+bool rail_alarm = false;
+
 EStopMonitor estop(config::kEStopDebounceMs);
 Watchdog watchdog(config::kWatchdogTimeoutMs);
 FaultLatch faults;
@@ -70,8 +87,15 @@ bool present(uint8_t j) { return j < kNumJoints && config::kJointPresent[j]; }
 
 float jointPosition(uint8_t j) { return joint_map[j].toJointRad(servos[j].state().position_rev); }
 
+void disableRail() {
+  if (!config::kRailPresent) return;
+  rail.disable();
+  if (config::kRailForgetHomeOnDisable) rail.invalidateHome();
+}
+
 void disableAll() {
   motors_enabled = false;
+  disableRail();
   for (uint8_t j = 0; j < kNumJoints; ++j) {
     mode[j] = JointMode::Off;
     torque_cmd[j] = 0.0f;
@@ -100,6 +124,7 @@ const char* enableBlocker(uint32_t now) {
   if (faults.active()) return "fault active";
   if (!estop.motorPowerOn()) return "no motor power (e-stop or contactor)";
   if (config::kRequireLoadCell && !loadCellHealthy(now)) return "load cell not ready";
+  if (config::kRailPresent && rail_alarm) return "rail driver alarm";
   for (uint8_t j = 0; j < kNumJoints; ++j) {
     if (!present(j)) continue;
     if (servos[j].replyOlderThan(now, config::kCanTimeoutMs)) return "joint not replying";
@@ -125,7 +150,14 @@ void sendStatus() {
   Serial.print(" lc=");
   Serial.print(adc_ok ? 1 : 0);
   Serial.print(" faults=0x");
-  Serial.println(faults.faults(), HEX);
+  Serial.print(faults.faults(), HEX);
+  if (config::kRailPresent) {
+    Serial.print(" rail=");
+    Serial.print(RailAxis::stateName(rail.state()));
+    Serial.print(" homed=");
+    Serial.print(rail.homed() ? 1 : 0);
+  }
+  Serial.println();
 }
 
 void sendState(uint32_t now) {
@@ -137,6 +169,17 @@ void sendState(uint32_t now) {
   Serial.print(faults.faults(), HEX);
   Serial.print(" f=");
   printFloat(load_cell.force(), 3);
+  if (config::kRailPresent) {
+    // j0=<m>,<m/s>,<homed 0/1>,<state>
+    Serial.print(" j0=");
+    printFloat(rail.position(), 5);
+    Serial.print(',');
+    printFloat(rail.velocity(), 4);
+    Serial.print(',');
+    Serial.print(rail.homed() ? 1 : 0);
+    Serial.print(',');
+    Serial.print(RailAxis::stateName(rail.state()));
+  }
   for (uint8_t j = 0; j < kNumJoints; ++j) {
     if (!present(j)) continue;
     const MoteusState& s = servos[j].state();
@@ -178,16 +221,22 @@ void handle(const Command& cmd, uint32_t now) {
         for (uint8_t j = 0; j < kNumJoints; ++j) {
           if (present(j)) channels[j].enable();
         }
+        if (config::kRailPresent) rail.enable(now);
         motors_enabled = true;
       } else {
         disableAll();
         faults.clear();  // disabling is how the host acknowledges a fault
+        rail.clearFaults();
       }
       Serial.println("OK");
       break;
     case CommandType::JointCommand:
       if (!motors_enabled) {
         Serial.println("ERR disabled");
+        return;
+      }
+      if (cmd.joint == poise::index(JointId::Rail)) {
+        Serial.println("ERR rail is position only (POS 0 <m>)");
         return;
       }
       if (!present(cmd.joint)) {
@@ -201,6 +250,18 @@ void handle(const Command& cmd, uint32_t now) {
     case CommandType::Position:
       if (!motors_enabled) {
         Serial.println("ERR disabled");
+        return;
+      }
+      if (cmd.joint == poise::index(JointId::Rail)) {
+        if (!config::kRailPresent) {
+          Serial.println("ERR rail not present");
+        } else if (!rail.homed()) {
+          Serial.println("ERR rail not homed (HOME)");
+        } else if (!rail.moveTo(cmd.value)) {
+          Serial.println("ERR rail outside soft limits or busy homing");
+        } else {
+          Serial.println("OK");
+        }
         return;
       }
       if (!present(cmd.joint)) {
@@ -235,13 +296,45 @@ void handle(const Command& cmd, uint32_t now) {
       Serial.print("OK scale_n_per_count=");
       Serial.println(load_cell.scale(), 9);
       break;
+    case CommandType::Home:
+      if (!config::kRailPresent) {
+        Serial.println("ERR rail not present");
+      } else if (!motors_enabled) {
+        Serial.println("ERR disabled");
+      } else if (!rail.startHoming()) {
+        Serial.println("ERR rail fault");
+      } else {
+        Serial.println("OK");
+      }
+      break;
+    case CommandType::Stop:
+      if (config::kRailPresent) rail.stop();
+      Serial.println("OK");
+      break;
     case CommandType::Invalid:
       Serial.println("ERR parse");
       break;
   }
 }
 
+void railTick(uint32_t now, float dt_s) {
+  if (!config::kRailPresent) return;
+  rail.update(now, dt_s, rail_low.triggered(), rail_high.triggered(), rail_alarm);
+  const uint16_t rf = rail.faults();
+  if (rf != 0 && (faults.faults() & rf) != rf) {
+    // A rail fault stops the whole arm: it may mean the carriage hit something.
+    if (rf & kFaultRailDriver) {
+      trip(rf, "rail driver alarm");
+    } else if (rf & kFaultRailHoming) {
+      trip(rf, "rail homing failed");
+    } else {
+      trip(rf, "rail limit switch");
+    }
+  }
+}
+
 void controlTick(uint32_t now, float dt_s) {
+  railTick(now, dt_s);
   for (uint8_t j = 0; j < kNumJoints; ++j) {
     if (!present(j)) continue;
     MoteusServo& s = servos[j];
@@ -292,6 +385,10 @@ void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
   pinMode(config::kEStopStatusPin, INPUT_PULLUP);
   pinMode(config::kContactorAuxPin, INPUT_PULLUP);
+  pinMode(config::kRailLowLimitPin, INPUT_PULLUP);
+  pinMode(config::kRailHighLimitPin, INPUT_PULLUP);
+  pinMode(config::kRailAlarmPin, INPUT_PULLUP);
+  if (config::kRailPresent) rail_out.begin();
   Serial.begin(config::kSerialBaud);
 
   for (uint8_t j = 0; j < kNumJoints; ++j) {
@@ -334,6 +431,12 @@ void loop() {
   estop.update(digitalRead(config::kEStopStatusPin) == LOW,
                digitalRead(config::kContactorAuxPin) == LOW, now);
   if (motors_enabled && !estop.motorPowerOn()) trip(kFaultEStop, "e-stop");
+  // Without motor power the carriage can coast or be pushed: home is gone.
+  if (!estop.motorPowerOn()) rail.invalidateHome();
+
+  rail_low.update(digitalRead(config::kRailLowLimitPin) == HIGH, now);
+  rail_high.update(digitalRead(config::kRailHighLimitPin) == HIGH, now);
+  rail_alarm = (digitalRead(config::kRailAlarmPin) == LOW) == config::kRailAlarmActiveLow;
 
   int32_t counts;
   if (adc_ok && adc.poll(counts)) {

@@ -1,0 +1,93 @@
+{
+  "_note": "Estimates for early sizing. Arm masses come from analysis/sizing/poise_sizing.py.",
+  "layout": {
+    "block_spacing_x": 0.2,
+    "rail_spacing_z": 0.18,
+    "j0_axis_y": 0.16,
+    "j1_axis_z": 0.06,
+    "carriage_width_x": 0.3,
+    "end_clearance": 0.03
+  },
+  "carriage_masses": {
+    "carriage_plate_6mm_al": [
+      1.5,
+      0.0,
+      0.004,
+      0.0
+    ],
+    "j0_shelf_and_gussets": [
+      0.6,
+      0.0,
+      0.09,
+      -0.12
+    ],
+    "j0_actuator": [
+      0.9,
+      0.0,
+      0.16,
+      -0.08
+    ]
+  },
+  "block_mass": 0.3,
+  "wall_assembly": {
+    "mass": 11.5,
+    "com_y": 0.04,
+    "extrusion_height_z": 0.08,
+    "extrusion_depth_y": 0.04,
+    "anchor_rows_z": [
+      0.12,
+      0.06,
+      -0.06,
+      -0.12
+    ],
+    "anchor_col_spacing_x": 0.406,
+    "block_face_y": 0.07
+  },
+  "loads": {
+    "contact_force": 20.0,
+    "rail_accel": 1.0,
+    "rail_speed": 0.25,
+    "friction_coeff": 0.01,
+    "yaw_deg": [
+      -90,
+      90,
+      15
+    ],
+    "th1_deg": [
+      -90,
+      90,
+      15
+    ],
+    "q2_deg": [
+      -150,
+      150,
+      15
+    ],
+    "q3_deg": [
+      -120,
+      120,
+      30
+    ]
+  },
+  "factors": {
+    "fw_load": 1.5,
+    "fs_static_min": 3.0,
+    "clone_derate": 0.5,
+    "anchor_dynamic_factor": 2.0,
+    "wood_ultimate_sf": 5.0
+  },
+  "drive": {
+    "pulley_teeth": 20,
+    "microsteps_per_rev": 1600,
+    "belt_cord_stiffness_n": 351000.0,
+    "motor_holding_torque": 3.0,
+    "motor_rotor_teeth": 50,
+    "screw_root_d_mm": 12.9,
+    "screw_lead_mm": 5.0
+  },
+  "rail_lengths": [
+    0.6,
+    1.0,
+    1.5
+  ]
+}

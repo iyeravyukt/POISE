@@ -9,6 +9,7 @@ Design notes and project records.
 - [`firmware-bringup.md`](firmware-bringup.md): step-by-step firmware bring-up of the J1 shoulder test stand
 - [`build-log.md`](build-log.md): dated progress notes and photos
 - [`torque-sizing.md`](torque-sizing.md): joint torques, motor and belt selection
+- [`rail-and-carriage.md`](rail-and-carriage.md): wall rail, carriage and J0 shelf, guide and anchor loads, limit switches and homing
 - [`cycloidal-design.md`](cycloidal-design.md): cycloidal disc math, checks and load model, with sources
 - [`fusion-cycloid-import.md`](fusion-cycloid-import.md): getting generated discs into Fusion
 - [`disc-material-trade-study.md`](disc-material-trade-study.md): cycloidal disc material and Rev B geometry choice
