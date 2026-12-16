@@ -70,10 +70,30 @@ Milestone: **M4 Force control demo**
 
 ## Already in the repo
 
-- `analysis/sizing/`: first-pass joint torque, motor and belt sizing ([torque-sizing.md](torque-sizing.md))
-- `docs/`: draft BOM and electronics architecture
-- `software/`: forward/inverse kinematics, belt coupling and statics, with tests
-- `firmware/`: PlatformIO project with moteus CAN-FD, NAU7802 load cell and e-stop drivers, a shoulder bring-up tool and host unit tests; not yet run on hardware (see [`firmware-bringup.md`](firmware-bringup.md))
+Everything below is design work or tooling. Nothing has been built or measured yet; numbers in these docs are calculated, estimated or sourced, as each doc labels them.
+
+**Phase 1 (design) progress**
+
+| Roadmap item | Where | State |
+|---|---|---|
+| 2. Joint torque sizing | [torque-sizing.md](torque-sizing.md), `analysis/sizing/` | first pass done from estimated masses; redo with CAD masses |
+| 3. Motor per joint | [torque-sizing.md](torque-sizing.md), [bom.md](bom.md) | proposed |
+| 4. Cycloidal ratio and pin count | [cycloidal-design.md](cycloidal-design.md), [disc-material-trade-study.md](disc-material-trade-study.md), `tools/cycloid/` | 15:1 Rev B and 10:1 candidates |
+| 5. J2/J3 belts and pulleys | [belt-drives.md](belt-drives.md) | parts chosen; link lengths follow stock belts |
+| 6. Electronics | [electronics-architecture.md](electronics-architecture.md) | proposed |
+| 8. Disc FEA | [fea-plan.md](fea-plan.md) | plan written; run in Fusion |
+| 9. Single-joint test stand | [test-stand-design.md](test-stand-design.md) | plan and stack-up done; CAD next |
+| 10. Rail and carriage | [rail-and-carriage.md](rail-and-carriage.md) | sized; full-arm CAD next |
+| 12. BOM | [bom.md](bom.md), [bom.csv](bom.csv) | v1 with quoted and estimated prices |
+
+Items 1 (requirements), 7 (J1 gearbox CAD), 11 (wiring diagram) and the CAD halves of 9 and 10 still need you in Fusion.
+
+**Code and tools**
+
+- `software/`: kinematics, belt coupling, statics, shared arm parameters, URDF export and a force-control simulation ([force-control-design.md](force-control-design.md)), with tests
+- `firmware/`: PlatformIO project with moteus CAN-FD, NAU7802 load cell, e-stop, rail stepper and limit switch drivers, a shoulder bring-up tool and host unit tests; not yet run on hardware ([firmware-bringup.md](firmware-bringup.md))
+- `tools/cycloid/`: cycloidal disc generator with load checks and Fusion export ([fusion-cycloid-import.md](fusion-cycloid-import.md))
+- `model/`: URDF and browser 3D viewer from one parameter file (placeholder geometry)
 - `analysis/matlab/`: backlash/stiffness, efficiency, torque constant and force tracking functions with self-checks
 - `test-data/templates/`: CSV headers for each planned test
-- CI runs all three on every pull request
+- CI runs every package's tests on each pull request
