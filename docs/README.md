@@ -14,3 +14,4 @@ Design notes and project records.
 - [`disc-material-trade-study.md`](disc-material-trade-study.md): cycloidal disc material and Rev B geometry choice
 - [`fea-plan.md`](fea-plan.md): how to run the disc static stress FEA in Fusion (plan; results go here once run)
 - [`force-control-design.md`](force-control-design.md): simulated force control for the ultrasound sweep (assumed parameters, not measured)
+- [`test-stand-design.md`](test-stand-design.md): J1 actuator stack-up, bearings, housing, test fixture, test procedures and pre-build checklist
