@@ -79,7 +79,7 @@ The rail only needs position control, not force control, so a closed-loop steppe
 Belt 1 (shoulder to elbow) is **HTD 5M 25 mm wide**, 20T to 40T: a 15 mm belt fails the rating check at the calculated 6.15 Nm peak. Belt 2 (elbow to wrist) is **9 mm wide**, 20T to 40T. Lengths come from the link lengths in CAD. If the contact-force target drops to 10 N, belt 1 may fit at 15 mm (re-run the sizing script).
 
 ### Bearings and pins: from the J1 stack-up
-The 15:1 gearbox bearings and pins now follow the stack-up in [`test-stand-design.md`](test-stand-design.md): 2x 61903 eccentric bearings, 1x 61801 input-shaft support bearing, 2x 61808 output bearings, 16x 6 x 40 mm ring pins and 8x 5 x 30 mm output pins per joint. Bearing prices are estimates, and the 61808 pair still needs a check against the arm's link moment in CAD. The J0 turret bearing must carry about 16.7 Nm overturning moment (calculated); a crossed roller bearing is the likely pick. The 15:1 gearbox has 16 ring pins; the 10:1 wrist gearbox has 11.
+The 15:1 gearbox bearings and pins now follow the stack-up in [`test-stand-design.md`](test-stand-design.md): 2x 61903 eccentric bearings, 1x 61801 input-shaft support bearing, 2x 61808 output bearings, 16x 8 x 45 mm ring pins and 8x 5 x 35 mm output pins per joint (Rev B geometry). Bearing prices are estimates, and the 61808 pair still needs a check against the arm's link moment in CAD. The J0 turret bearing must carry about 16.7 Nm overturning moment (calculated); a crossed roller bearing is the likely pick. The 15:1 gearbox has 16 ring pins; the 10:1 wrist gearbox has 11.
 
 ## Open items
 - [x] Joint torque sizing ([`torque-sizing.md`](torque-sizing.md)): motors, drivers per joint, belt widths

@@ -12,35 +12,35 @@ tool's idealised peak loads (28.6 N*m, from estimated masses) and simple beam th
 | lock | 46.5 | 52.5 | 6.0 |
 | bulkhead | 54.0 | 62.0 | 8.0 |
 | support_ring | 62.5 | 66.5 | 4.0 |
-| disc_A | 67.0 | 75.0 | 8.0 |
-| disc_B | 76.0 | 84.0 | 8.0 |
-| carrier | 84.5 | 92.5 | 8.0 |
-| endcap_pinwall | 84.5 | 92.5 | 8.0 |
-| out_brg_1 | 93.0 | 100.0 | 7.0 |
-| out_brg_2 | 106.0 | 113.0 | 7.0 |
-| hub_face | 115.0 | 115.0 | 0.0 |
-| ind_arm | 115.0 | 121.0 | 6.0 |
-| lever | 121.0 | 133.0 | 12.0 |
-| sup_brg | 84.5 | 89.5 | 5.0 |
-| ring_pins | 54.0 | 92.5 | 38.5 |
-| out_pins | 62.5 | 92.5 | 30.0 |
+| disc_A | 67.0 | 77.0 | 10.0 |
+| disc_B | 78.0 | 88.0 | 10.0 |
+| carrier | 88.5 | 96.5 | 8.0 |
+| endcap_pinwall | 88.5 | 96.5 | 8.0 |
+| out_brg_1 | 97.0 | 104.0 | 7.0 |
+| out_brg_2 | 110.0 | 117.0 | 7.0 |
+| hub_face | 119.0 | 119.0 | 0.0 |
+| ind_arm | 119.0 | 125.0 | 6.0 |
+| lever | 125.0 | 137.0 | 12.0 |
+| sup_brg | 88.5 | 93.5 | 5.0 |
+| ring_pins | 54.0 | 96.5 | 42.5 |
+| out_pins | 62.5 | 96.5 | 34.0 |
 
-Plate back face to output face: **123.0 mm**. Actuator OD: **104 mm**.
+Plate back face to output face: **127.0 mm**. Actuator OD: **104 mm**.
 
 ## Checks
 
 | Group | Item | Value | Basis |
 |---|---|---|---|
-| Bearings | 61903 eccentric: L10 at peak load | 8,463 h | P = 1003.4 N held constant, 229 rpm relative. Matches the cycloid tool with C = 4900 N. |
-| Bearings | 61903 eccentric: static safety C0/P | 2.54 | ISO 76 suggests >= 1 for quiet running, >= 2 for shock |
-| Bearings | Disc couple on the input shaft | 9.0 N*m | 1003.4 N per disc x 9 mm disc spacing (forces cancel, moment does not) |
-| Bearings | 61801 support bearing radial load | 223 N | couple / 40.5 mm span, taking the motor bearing reaction at the rotor top face (short-span, pessimistic). The same force acts on the motor's own bearings: confirm with ODrive. |
-| Bearings | 61801: L10 and C0/P | 55,653 h, 4.66 | 229 rpm relative to the carrier |
+| Bearings | 61903 eccentric: L10 at peak load | 11,183 h | P = 914.4 N held constant, 229 rpm relative. Matches the cycloid tool (Rev B) with C = 4900 N. |
+| Bearings | 61903 eccentric: static safety C0/P | 2.79 | ISO 76 suggests >= 1 for quiet running, >= 2 for shock |
+| Bearings | Disc couple on the input shaft | 10.1 N*m | 914.4 N per disc x 11 mm disc spacing (forces cancel, moment does not) |
+| Bearings | 61801 support bearing radial load | 226 N | couple / 44.5 mm span, taking the motor bearing reaction at the rotor top face (short-span, pessimistic). The same force acts on the motor's own bearings: confirm with ODrive. |
+| Bearings | 61801: L10 and C0/P | 53,428 h, 4.60 | 229 rpm relative to the carrier |
 | Bearings | 61808 pair: reactions at 1.5 x peak on the lever | 193 N inner, 336 N outer | link force 143 N at 17.5 mm past the outer bearing; bearing centres 13 mm apart |
 | Bearings | 61808: static safety C0/P (outer) | 13.1 | test stand only; the arm adds link moment, recheck in CAD |
-| Pins | Output pin, cantilever (no support ring) | 74 um, 328 MPa | 297.9 N at a disc mid-plane (each pin is loaded by one disc at a time) |
-| Pins | Output pin, with support ring | 3 um, 84 MPa | 297.9 N at a disc mid-plane (each pin is loaded by one disc at a time) |
-| Pins | Ring pin, seated both ends | 1.3 um, 29 MPa | 198.2 N at a disc mid-plane, free span 22.5 mm |
+| Pins | Output pin, cantilever (no support ring) | 129 um, 401 MPa | 297.9 N at a disc mid-plane (each pin is loaded by one disc at a time) |
+| Pins | Output pin, with support ring | 6 um, 99 MPa | 297.9 N at a disc mid-plane (each pin is loaded by one disc at a time) |
+| Pins | Ring pin, seated both ends | 0.5 um, 12 MPa | 170.4 N at a disc mid-plane, free span 26.5 mm |
 | Fixture | Lever bending at the indicator radius | 274 um = 4.7 arcmin | 12 x 30 mm 6061 lever at 143 N. This would read as joint twist, so the indicators sit on a separate unloaded arm. |
 | Fixture | Load link force at peak / 1.5 x peak | 95 N / 143 N | 49 % of a 30 kg S-beam at 1.5 x peak |
 | Fixture | Hub dowels (2 x 4 mm) at 1.5 x peak | 1430 N each: 114 MPa shear, 45 MPa bearing | bearing stress on 8 mm of 6061 (yield about 275 MPa). Bolt friction alone is not counted. |

@@ -26,8 +26,8 @@ Contents: [Design targets](#1-design-targets) · [Stack-up](#2-actuator-stack-up
 | Continuous output torque | 25.4 N·m (conservative case), 5.0 N·m pressing straight down | torque-sizing.md |
 | Max output speed | 1.5 rad/s (215 rpm at the motor) | torque-sizing.md |
 | Fixture load rating | 1.5 × peak = 42.9 N·m | this page. **Tests stop at 28.6 N·m**; the margin is for the fixture only |
-| Gearbox | 15:1, 16 ring pins Ø6 on Ø80, e = 1.2 mm, 2 discs × 8 mm, 8 output pins Ø5 on Ø48 | [`tools/cycloid/designs/j1_shoulder_15to1`](../tools/cycloid/designs/j1_shoulder_15to1/report.md) |
-| Predicted geometric backlash | 7.69 arcmin (profile modification only; real backlash will be larger) | cycloid tool report |
+| Gearbox | 15:1 **Rev B**: 16 ring pins Ø8 on Ø80, e = 1.4 mm, 2 discs × 10 mm, 8 output pins Ø5 on Ø48 | [`tools/cycloid/designs/j1_shoulder_15to1_revb`](../tools/cycloid/designs/j1_shoulder_15to1_revb/report.md), chosen in [`disc-material-trade-study.md`](disc-material-trade-study.md) (proposed) |
+| Predicted geometric backlash | 6.67 arcmin (profile modification only; real backlash will be larger) | cycloid tool report |
 | Motor | ODrive M8325s 100KV: Ø92, 46.5 mm mounting plane to rotor face, stator M4 on Ø40, rotor M3 on Ø31 with a Ø3 locating pin, Kt 0.083 N·m/A | [ODrive shop page](https://shop.odriverobotics.com/products/m8325s), [ODrive motor docs](https://docs.odriverobotics.com/v/latest/hardware/odrive-motors.html) |
 | Driver | mjbots moteus-n1 with heatsink + fan, MA600 output encoder on AUX2 | bom.md |
 
@@ -46,38 +46,38 @@ user parameters in [`parameters.csv`](../cad/j1-test-stand/parameters.csv); chan
 | −8.0 | 0 | Motor plate | 6061. Stator bolts on with 4× M4 on Ø40; moteus-n1 mounts behind it over the motor's shaft magnet |
 | 0 | 46.5 | M8325s | Outrunner: the rotor face at z = 46.5 is the input |
 | 46.5 | 52.5 | Lock ring + input shaft flange | Bolted to the rotor through its M3 holes on Ø31, centred on the Ø3 pin. 16 radial Ø4 lock holes in its rim |
-| 54.0 | 62.0 | Bulkhead (motor-side pin wall) | Part of the motor can. 16 ring-pin holes Ø6 H7 on Ø80 |
+| 54.0 | 62.0 | Bulkhead (motor-side pin wall) | Part of the motor can. 16 ring-pin bores Ø8 on Ø80 |
 | 62.5 | 66.5 | Output pin support ring | Ties the free ends of the 8 output pins together (see below) |
-| 67.0 | 75.0 | Disc A on 61903 | Cam offset +1.2 mm |
-| 76.0 | 84.0 | Disc B on 61903 | Cam offset −1.2 mm. Same part as disc A, mounted turned 180° |
-| 84.5 | 92.5 | Output carrier flange (Ø62) + end-cap pin wall | 61801 support bearing for the input shaft sits in the carrier centre |
-| 93.0 | 113.0 | 2× 61808 with a 6 mm spacer | Output bearings in the end cap. DIN 471 40 ring outboard |
-| 115.0 | | Output face | 6× M4 + 2× Ø4 dowels on Ø30, magnet pocket in the centre |
+| 67.0 | 77.0 | Disc A on 61903 | Cam offset +1.4 mm |
+| 78.0 | 88.0 | Disc B on 61903 | Cam offset −1.4 mm. Same part as disc A, mounted turned 180° |
+| 88.5 | 96.5 | Output carrier flange (Ø62) + end-cap pin wall | 61801 support bearing for the input shaft sits in the carrier centre |
+| 97.0 | 117.0 | 2× 61808 with a 6 mm spacer | Output bearings in the end cap. DIN 471 40 ring outboard |
+| 119.0 | | Output face | 6× M4 + 2× Ø4 dowels on Ø30, magnet pocket in the centre |
 
-**Package: Ø104 mm × 123 mm** from the back of the motor plate to the output face (moteus-n1 and its fan add to
+**Package: Ø104 mm × 127 mm** from the back of the motor plate to the output face (moteus-n1 and its fan add to
 the back). The 104 mm comes from a 2 mm gap and 4 mm wall around the 92 mm rotor.
 
 ### Why the output pins get a support ring
 
 The cycloid tool's peak output-pin force is 297.9 N. If each 5 mm pin only sticks out of the carrier like a
-cantilever, the far disc loads it about 13 mm out and the script gives **74 µm** of deflection and 328 MPa bending
-stress. That deflection is almost four times the 20 µm running clearance the disc profile is designed with, so the
+cantilever, the far disc loads it about 15 mm out and the script gives **129 µm** of deflection and 401 MPa bending
+stress. That deflection is more than six times the 20 µm running clearance the disc profile is designed with, so the
 load sharing the tool assumes would not happen. A 4 mm ring that links the pin tips (it turns with the output)
-cuts this to **3 µm and 84 MPa**. Cost: 4.5 mm of length and one more part.
+cuts this to **6 µm and 99 MPa**. Cost: 4.5 mm of length and one more part.
 
-Ring pins are seated at both ends (bulkhead and end cap) with 22.5 mm free span: 1.3 µm and 29 MPa at the 198.2 N
+Ring pins are seated at both ends (bulkhead and end cap) with 26.5 mm free span: 0.5 µm and 12 MPa at the 170.4 N
 peak pin force.
 
 ### Input shaft
 
 One-piece steel shaft (1045 or 4140): Ø12 journal at the motor end (pressed into the lock ring and pinned, with a
-Ø3 centre hole that fits the rotor's locating pin), **cam A Ø17 offset +1.2 mm, 1 mm relief groove, cam B Ø17 offset
-−1.2 mm**, Ø12 journal at the output end in the 61801. Bearing A slides on from the motor end and bearing B from the
+Ø3 centre hole that fits the rotor's locating pin), **cam A Ø17 offset +1.4 mm, 1 mm relief groove, cam B Ø17 offset
+−1.4 mm**, Ø12 journal at the output end in the 61801. Bearing A slides on from the motor end and bearing B from the
 output end, so no keys are needed. Turning it needs two offset set-ups (4-jaw chuck or an offset fixture).
 
 Fallback if the offset turning is a problem: a Ø10 shaft with two identical eccentric bushings (Ø17 OD, Ø10 bore
-offset 1.2 mm), each keyed on its **thick** side with a 3 × 3 key, and two keyways in the shaft 180° apart. Do not
-use a Ø12 shaft with bushings: the thin side of the bushing is only 1.3 mm.
+offset 1.4 mm; 2.1 mm wall at the thin side), each keyed on its **thick** side with a 3 × 3 key, and two keyways in the shaft 180° apart. Do not
+use a Ø12 shaft with bushings: the thin side of the bushing is only 1.1 mm.
 
 Torque on the shaft is tiny (2.4 N·m peak input, about 12 MPa shear at Ø10). The loads that matter are the
 bearing loads below.
@@ -89,17 +89,17 @@ tool's **peak** loads held constant, which is pessimistic for an arm that rarely
 
 | Position | Part | d × D × B (mm) | Cr / C0r (kN) | Load (calculated) | Result (calculated) |
 |---|---|---|---|---|---|
-| Eccentric, one per disc (×2) | 61903-2RS | 17 × 30 × 7 | 4.90 / 2.55 | 1003 N peak | L10 = 8,463 h at 229 rpm relative; C0/P = 2.5 |
-| Input shaft support, in the carrier (×1) | 61801-2RS | 12 × 21 × 5 | 2.04 / 1.04 | 223 N | L10 ≈ 55,700 h; C0/P = 4.7 |
+| Eccentric, one per disc (×2) | 61903-2RS | 17 × 30 × 7 | 4.90 / 2.55 | 914 N peak | L10 = 11,183 h at 229 rpm relative; C0/P = 2.8 |
+| Input shaft support, in the carrier (×1) | 61801-2RS | 12 × 21 × 5 | 2.04 / 1.04 | 226 N | L10 ≈ 53,400 h; C0/P = 4.6 |
 | Output, in the end cap (×2) | 61808-2RS | 40 × 52 × 7 | 5.40 / 4.40 | 193 N / 336 N at 1.5 × peak on the lever | C0/P = 13 (static, test stand) |
 
 Notes:
-- **The 61903 is set by the disc design.** The tool's `bore_radius = 15` is the 61903's 30 mm OD. The 8,463 h
-  matches the tool's own L10 check when `eccentric_bearing_c_n = 4900` (it is 0 in the example file; worth
+- **The 61903 is set by the disc design.** The tool's `bore_radius = 15` is the 61903's 30 mm OD. The 11,183 h
+  matches the tool's own L10 check (11,181 h) when `eccentric_bearing_c_n = 4900` (it is 0 in the example file; worth
   setting).
-- **The two discs' bearing forces cancel, but their moment does not.** 1003 N × 9 mm disc spacing = 9.0 N·m. It is
+- **The two discs' bearing forces cancel, but their moment does not.** 914 N × 11 mm disc spacing = 10.1 N·m. It is
   reacted by the 61801 and by the motor's own rotor bearings. The script takes the motor bearing reaction at the
-  rotor face (the shortest plausible span, so pessimistic): 223 N. **Ask ODrive whether the M8325s bearings
+  rotor face (the shortest plausible span, so pessimistic): 226 N. **Ask ODrive whether the M8325s bearings
   accept about 220 N of radial load at the rotor face.** If not, add a bearing in the bulkhead and decouple the
   shaft from the rotor with a short flexible coupling.
 - **61808 pair for the arm.** On the stand the output bearings only see the lever load. On the arm, J1's output
@@ -117,19 +117,20 @@ Parameters, or a parameter import add-in) so the CAD and the script stay in sync
 | # | Part | Material / process | Key features |
 |---|---|---|---|
 | 1 | Motor plate | 6061, 8 mm, waterjet/mill | 4× M4 c'sunk on Ø40 for the stator; centre hole for the shaft magnet; moteus-n1 mounting holes behind; 6× M4 to the can flange; 4× M5 to the stand upright |
-| 2 | Motor can + bulkhead | 6061, turned + milled | ID 96, wall 4, flange at the plate end. Bulkhead 8 mm with 16× Ø6 H7 ring-pin holes on Ø80 and a Ø20 centre bore. One radial Ø4 H7 lock port at z = 49.5. Vent slots in the wall so the motor can breathe. 2× Ø4 dowel holes to the end cap |
+| 2 | Motor can + bulkhead | 6061, turned + milled | ID 96, wall 4, flange at the plate end. Bulkhead 8 mm with 16× Ø8 ring-pin bores on Ø80 and a Ø20 centre bore. One radial Ø4 H7 lock port at z = 49.5. Vent slots in the wall so the motor can breathe. 2× Ø4 dowel holes to the end cap |
 | 3 | Lock ring | 6061, Ø84 × 6 | M3 c'bores on Ø31 to the rotor, Ø12 H7 centre (shaft press fit + Ø3 cross pin), 16 radial Ø4 H7 holes 8 mm deep in the rim |
 | 4 | Input shaft | 1045/4140, turned | See 2. Cams Ø17 k5 for the 61903 inner races; journals Ø12 k5 |
-| 5 | Discs A and B (same part) | 7075-T6 plate (v1) | From `disc1.dxf`; Ø30 H7 bore for the 61903, 8× Ø7.4 output holes on Ø48. **Material is an open decision**: the tool's ideal-model Hertz stress is 436 MPa |
+| 5 | Discs A and B (same part) | 7075-T6 plate, 10 mm (v1) | From the Rev B `disc1.dxf`; Ø30 H7 bore for the 61903, 8× Ø7.8 output holes on Ø48. Material proposed in [`disc-material-trade-study.md`](disc-material-trade-study.md) (ideal-model Hertz 343 MPa); FEA per [`fea-plan.md`](fea-plan.md) before cutting metal |
 | 6 | Pin support ring | 7075 or steel, Ø62 × 4 | 8× Ø5 H7 (slip) on Ø48, Ø24 bore (clears the cam orbit) |
 | 7 | Output carrier | 4140 or 7075, turned | Ø62 × 8 flange with 8× Ø5 press holes on Ø48; Ø40 k5 hub through the 61808s; Ø21 H7 × 5 recess for the 61801 on the inside; output face: 6× M4 and 2× Ø4 H7 on Ø30, magnet pocket in the centre; DIN 471 40 × 1.75 groove |
-| 8 | End cap | 6061, turned + milled | 8 mm pin wall with 16× Ø6 H7 on Ø80 (match-drilled with part 2); Ø52 H7 seat for the 61808 pair with a shoulder at the inner end and a DIN 472 52 × 2 groove at the outer end; flange to the can |
+| 8 | End cap | 6061, turned + milled | 8 mm pin wall with 16× Ø8 on Ø80 (match-drilled with part 2); Ø52 H7 seat for the 61808 pair with a shoulder at the inner end and a DIN 472 52 × 2 groove at the outer end; flange to the can |
 | 9 | Bearing spacers | 6061 | Inner race 40 × 46 × 6, outer race 46 × 52 × 6 |
-| 10 | Pins | Hardened dowels ISO 8734 (DIN 6325) m6 | 16× 6 × 40 ring pins, 8× 5 × 30 output pins |
+| 10 | Pins | Hardened dowels ISO 8734 (DIN 6325) m6 | 16× 8 × 45 ring pins (42.5 mm seated length), 8× 5 × 35 output pins (34 mm) |
 
 Fabrication notes:
 - **Match-drill the ring-pin holes.** Clamp the can bulkhead and the end cap together on their alignment dowels
-  and drill + ream all 16 holes in one set-up. A small position error between the two walls tilts every pin.
+  and drill + ream all 16 holes in one set-up. A small position error between the two walls tilts every pin. Ream
+  for the slight clearance the trade study recommends, so the ring pins can roll.
 - **The output face is too small for bolts alone.** 6× M4 on Ø30 cannot carry 43 N·m by friction, so 2× Ø4
   dowels take the torque (calculated 1,430 N each at 1.5 × peak: 114 MPa shear, 45 MPa bearing on 6061). The arm's
   link 1 uses the same pattern.
@@ -241,7 +242,7 @@ Script: `poise_backlash_stiffness` (or copy [`analyze_backlash.m`](../analysis/m
 4. Save each T_max as its own file. Also log the MA600 angle in a second file with the same torques, to compare the
    encoder against the indicators (its resolution is much coarser than the indicators).
 5. Analyse with the default `load_fraction` 0.5. Report **lost motion (arcmin)** and **stiffness (N·m/rad)** per
-   T_max, and compare lost motion with the 7.69 arcmin profile-only prediction.
+   T_max, and compare lost motion with the 6.67 arcmin profile-only prediction.
 6. Repeat once with the driver in position hold instead of the lock pin (servo-locked) and note the difference. That
    is the stiffness the arm will actually have under control.
 
@@ -311,8 +312,8 @@ Design and ordering (before cutting metal):
 - [ ] Download the M8325s model from ODrive's Onshape page; confirm the rotor's M3 hole count and depth, the
       locating pin, and the shaft magnet position for the moteus-n1
 - [ ] Ask ODrive whether the M8325s bearings take about 220 N radial at the rotor face (section 3)
-- [ ] Choose the disc material (7075-T6 vs. steel) against the 436 MPa ideal-model contact stress; run FEA on the disc
-- [ ] Set `eccentric_bearing_c_n = 4900` and `allowable_contact_mpa` in the cycloid example and regenerate
+- [ ] Accept or change the proposed disc material and Rev B geometry ([`disc-material-trade-study.md`](disc-material-trade-study.md)); run the disc FEA in [`fea-plan.md`](fea-plan.md)
+- [ ] Set `eccentric_bearing_c_n = 4900` in `j1_shoulder_15to1_revb.toml` and regenerate (L10 then passes at 11,181 h)
 - [ ] Load `parameters.csv` into Fusion; model parts 1–10; check every running gap with Fusion's interference check
       through one full input turn
 - [ ] Check the S-beam's thread size on its datasheet and order matching rod ends
@@ -337,4 +338,4 @@ Before the first power-up:
 - Phidgets S-type load cells (FRC4162_0, 30 kg, $40): https://www.phidgets.com/?prodid=229
 - ISO 281:2007 (bearing rating life), ISO 76 (static load rating), ISO 8734 (hardened dowel pins), DIN 471/472
   (retaining rings): cited by designation; check the current editions before quoting them formally.
-- Cycloid loads and geometry: [`tools/cycloid/designs/j1_shoulder_15to1/report.md`](../tools/cycloid/designs/j1_shoulder_15to1/report.md)
+- Cycloid loads and geometry (Rev B): [`tools/cycloid/designs/j1_shoulder_15to1_revb/report.md`](../tools/cycloid/designs/j1_shoulder_15to1_revb/report.md)

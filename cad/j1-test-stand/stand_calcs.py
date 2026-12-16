@@ -22,12 +22,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 # ---------------------------------------------------------------- inputs from elsewhere
-# Cycloid tool, tools/cycloid/designs/j1_shoulder_15to1/report.md (idealised model)
+# Cycloid tool, tools/cycloid/designs/j1_shoulder_15to1_revb/report.md (Rev B, idealised model)
 T_PEAK = 28.6  # N*m, J1 peak output torque, docs/torque-sizing.md (estimated masses)
 RATIO = 15
 EFF = 0.8  # assumed, to be measured
-F_ECC_PEAK = 1003.4  # N, eccentric bearing radial load per disc, peak
-F_RING_PIN = 198.2  # N, peak ring pin force
+F_ECC_PEAK = 914.4  # N, eccentric bearing radial load per disc, peak
+F_RING_PIN = 170.4  # N, peak ring pin force
 F_OUT_PIN = 297.9  # N, peak output pin force
 INPUT_RPM = 215.0  # 1.5 rad/s output x 15
 KT = 0.083  # N*m/A, M8325s torque constant (ODrive docs, phase amplitude)
@@ -182,7 +182,7 @@ def run_checks(p, z):
         "Bearings",
         "61903 eccentric: L10 at peak load",
         f"{l10_hours(b['C'], F_ECC_PEAK, rel_rpm):,.0f} h",
-        f"P = {F_ECC_PEAK} N held constant, {rel_rpm:.0f} rpm relative. Matches the cycloid tool with C = 4900 N.",
+        f"P = {F_ECC_PEAK} N held constant, {rel_rpm:.0f} rpm relative. Matches the cycloid tool (Rev B) with C = 4900 N.",
     )
     add(
         "Bearings",
